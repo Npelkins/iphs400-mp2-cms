@@ -40,3 +40,10 @@ ts,session,phase,provider,model,effort,ctx_pct,five_h_pct,weekly_pct
 2026-10-29T07:32:50Z,ee36bf94,unlabelled,anthropic,Fable 5.1,high,19.0,24,57
 2026-10-29T07:35:49Z,ee36bf94,unlabelled,anthropic,Fable 5.1,high,20.0,25,57
 2026-10-29T07:37:32Z,ee36bf94,unlabelled,anthropic,Fable 5.1,high,20.0,26,57
+2026-11-14T21:55:45Z,4a6d90f3,unlabelled,anthropic,Opus 5.5,medium,5.0,1,5
+2026-11-14T21:58:45Z,4a6d90f3,unlabelled,anthropic,Opus 5.5,high,6.0,1,5
+2026-11-14T22:00:48Z,3299b0e7,unlabelled,anthropic,Opus 5.5,high,8.0,1,5
+2026-11-14T22:02:01Z,893383de,unlabelled,anthropic,Opus 5.5,high,3.0,1,5
+2026-11-14T22:02:28Z,893383de,unlabelled,anthropic,Opus 5.5,high,5.0,3,5
+2026-11-14T22:05:56Z,88d33dd6,setup,anthropic,Opus 5.5,medium,8.0,5,5
+2026-11-14T22:12:03Z,88d33dd6,setup,anthropic,Opus 5.5,medium,9.0,5,5
