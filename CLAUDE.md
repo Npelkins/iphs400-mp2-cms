@@ -37,6 +37,20 @@ admin console never goes on the public internet.
 - Ask before adding a dependency. The stack in `pyproject.toml` is fixed for this
   project.
 
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues in `Npelkins/iphs400-mp2-cms`, via `gh`; spec/ticket/stretch labels and "Blocked by" lines follow the course rubric. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` (not `GLOSSARY.md`) and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
 <!-- ai-swe-setup:long-sessions v1 — managed block: bin/repo-standardize in ~/code/ai-swe-setup replaces it; edit the source there -->
 ## Long sessions (shared standard)
 - Session handoffs are dated, write-once files in `docs/handoffs/`, named `<YYYY-MM-DD_HHMM>_<slug>-claude.md`: `/handoff <slug>` writes one, `/handoff-load <slug>` loads one by name. `LATEST*.md` and `INDEX.md` are retired stubs (2026-10-06): never read, write or import them. Codex keeps its own records in `docs/handoffs/codex/`.
