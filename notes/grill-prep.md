@@ -93,13 +93,13 @@ five questions in section F without hedging.
 ## F. Stop conditions: answer these without hedging
 
 18. What is a **post** on this site?
-    >
+    > A dated follow-up to the talk: an anonymised attendee question and my answer, or results from the next study. Never in the navigation. *(picked)*
 19. What is a **page** on this site?
-    >
+    > Permanent content about the pilot study (the experiment, one page per scene, the coding scheme, results), shown in the navigation with a last-updated date. *(picked)*
 20. **Who may do what?** (admin vs editor, in one or two sentences)
-    >
+    > I am the only admin: I publish, unpublish, edit published content, delete and manage users. An editor writes and edits drafts only. *(picked)*
 21. What does **publishing** mean here?
-    >
+    > The admin marks a draft published; the next `cms publish` writes it to the static site on GitHub Pages. Unpublishing removes it at the next export. *(picked)*
 22. What is explicitly **out of scope**? (Comments? Reader accounts? Search?
     Uploading the 48 rewrites as data? Bilingual Spanish/English UI?)
     > Search, reader comments, reader accounts, and the 48-rewrite dataset. *(picked)*
@@ -166,8 +166,7 @@ uses your words, not mine:
 30. (From answering 26–27.) Names, versions and run dates of the three AI systems
     (slide 16 names only ChatGPT), and the institution and URL of the AI CoLab
     fellowship.
-    >
+    > ChatGPT, Claude and Gemini; versions TODO. Run dates: before TSLL 2026, exact month TODO. Fellowship: AI CoLab, Kenyon College; link TODO. *(picked)*
 
-**Section F (18–21) is left for you.** Write each answer in one or two of your
-own sentences; your answers to 1–17 and 22 already settle them. These are the
-grill's stop questions, so they're the most likely to be sampled for A1.
+**Section F (18–21)** was picked from drafts built on answers 1–17 and 22. These
+are the grill's stop questions, so say them in your own words in the session.

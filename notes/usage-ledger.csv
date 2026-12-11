@@ -29,3 +29,14 @@ ts,session,phase,provider,model,effort,ctx_pct,five_h_pct,weekly_pct
 2026-12-11T22:59:12Z,6d2da0ae,exB,anthropic,Opus 5.5,medium,21.0,20,4
 2026-12-11T23:02:39Z,6d2da0ae,exB,anthropic,Opus 5.5,medium,22.0,21,4
 2026-12-11T23:02:52Z,6d2da0ae,exB,anthropic,Opus 5.5,medium,23.0,21,4
+2026-12-11T23:03:13Z,6d2da0ae,exB,anthropic,Opus 5.5,medium,23.0,21,4
+2026-12-11T23:03:26Z,6d2da0ae,exB,anthropic,Opus 5.5,medium,23.0,22,4
+2026-12-11T23:06:07Z,6d2da0ae,research,anthropic,Opus 5.5,medium,26.0,22,4
+2026-12-11T23:10:09Z,6d2da0ae,research,anthropic,Opus 5.5,medium,39.0,25,4
+2026-12-11T23:10:55Z,6d2da0ae,research,anthropic,Opus 5.5,medium,41.0,26,4
+2026-12-11T23:19:02Z,6d2da0ae,research,anthropic,Opus 5.5,medium,41.0,26,5
+2026-12-11T23:19:12Z,6d2da0ae,research,anthropic,Opus 5.5,medium,41.0,27,5
+2026-12-11T23:25:17Z,6d2da0ae,research,anthropic,Opus 5.5,medium,44.0,28,5
+2026-12-11T23:27:11Z,6d2da0ae,research,anthropic,Opus 5.5,medium,44.0,28,5
+2026-12-11T23:27:17Z,6d2da0ae,research,anthropic,Opus 5.5,medium,44.0,28,5
+2026-12-11T23:28:33Z,6d2da0ae,research,anthropic,Opus 5.5,medium,44.0,29,5
