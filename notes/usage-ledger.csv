@@ -9,3 +9,9 @@ ts,session,phase,provider,model,effort,ctx_pct,five_h_pct,weekly_pct
 2026-11-14T22:19:09Z,88d33dd6,exA,anthropic,Opus 5.5,medium,10.0,6,6
 2026-11-14T22:21:33Z,88d33dd6,exA,anthropic,Opus 5.5,medium,10.0,6,6
 2026-11-14T22:44:36Z,c03e54cf,exA,anthropic,Opus 5.5,medium,3.0,7,6
+2026-12-11T22:02:38Z,6d2da0ae,exB,anthropic,Opus 5.5,medium,5.0,15,3
+2026-12-11T22:04:07Z,6d2da0ae,exB,anthropic,Opus 5.5,medium,5.0,15,3
+2026-12-11T22:05:07Z,6d2da0ae,exB,anthropic,Opus 5.5,medium,10.0,16,3
+2026-12-11T22:07:01Z,6d2da0ae,exB,anthropic,Opus 5.5,medium,10.0,16,3
+2026-12-11T22:08:06Z,6d2da0ae,exB,anthropic,Opus 5.5,medium,13.0,17,3
+2026-12-11T22:08:24Z,6d2da0ae,exB,anthropic,Opus 5.5,medium,13.0,17,3
