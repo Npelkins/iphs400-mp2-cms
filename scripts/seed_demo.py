@@ -13,6 +13,7 @@ The rubric expects this to run clean on a fresh clone with .env.example values
 from __future__ import annotations
 
 import os
+import sqlite3
 import sys
 
 
@@ -24,9 +25,23 @@ def main() -> int:
               "(copy .env.example).")
         return 1
 
-    # TODO (your tickets): create the users, then the demo content.
-    print("Nothing to seed yet: no content types exist. "
-          "Extend scripts/seed_demo.py as you build T01+.")
+    from app import settings
+    from app.db import connect
+    from app.users import create_user
+
+    with connect(settings.DATABASE_PATH):
+        pass  # creates the schema on a fresh clone
+    for email, name, pw, role in (
+        ("admin@example.test", "Admin", admin_pw, "admin"),
+        ("editor@example.test", "Editor", editor_pw, "editor"),
+    ):
+        try:
+            create_user(settings.DATABASE_PATH, email=email, display_name=name,
+                        password=pw, role=role)
+            print(f"Created {role}: {email}")
+        except sqlite3.IntegrityError:
+            print(f"Already exists: {email}")
+    print("No content types exist yet; later tickets extend this script.")
     return 0
 
 

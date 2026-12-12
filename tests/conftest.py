@@ -9,10 +9,16 @@ so access-control tests stay one line:
 """
 from __future__ import annotations
 
+import os
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import create_app
+os.environ.setdefault("CMS_SECRET_KEY", "test-secret-not-for-production")
+
+from app.main import create_app  # noqa: E402
+from app.users import create_user  # noqa: E402
 
 # Matches scripts/seed_demo.py. Passwords come from the environment there; in
 # tests they are fixed and meaningless.
@@ -22,23 +28,47 @@ DEMO_USERS = {
 }
 
 
-@pytest.fixture
-def client() -> TestClient:
-    return TestClient(create_app())
+def csrf_from(html: str) -> str:
+    match = re.search(r'name="csrf_token" value="([^"]+)"', html)
+    assert match, "no csrf_token field in the form"
+    return match.group(1)
 
 
 @pytest.fixture
-def client_as():
+def make_app(tmp_path):
+    """Build apps on one fresh temporary SQLite database, with DEMO_USERS in it."""
+    db_path = tmp_path / "test.db"
+    create_app(database_path=db_path)  # creates the schema
+    for role, user in DEMO_USERS.items():
+        create_user(db_path, email=user["email"], display_name=role.title(),
+                    password=user["password"], role=role)
+
+    def _make() -> TestClient:
+        return TestClient(create_app(database_path=db_path))
+
+    _make.db_path = db_path
+    return _make
+
+
+@pytest.fixture
+def client(make_app) -> TestClient:
+    return make_app()
+
+
+@pytest.fixture
+def client_as(make_app):
     """Return a factory: client_as("editor") -> a logged-in TestClient."""
 
     def _login(role: str) -> TestClient:
         user = DEMO_USERS[role]
-        c = TestClient(create_app())
-        response = c.post("/login", data={"email": user["email"],
-                                          "password": user["password"]},
-                          follow_redirects=False)
-        if response.status_code == 404:
+        c = make_app()
+        page = c.get("/login")
+        if page.status_code == 404:
             pytest.skip("No /login route yet — build the login ticket first.")
+        response = c.post("/login", data={"email": user["email"],
+                                          "password": user["password"],
+                                          "csrf_token": csrf_from(page.text)},
+                          follow_redirects=False)
         assert response.status_code in (200, 302, 303), (
             f"Login as {role} failed with {response.status_code}")
         return c

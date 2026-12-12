@@ -9,16 +9,55 @@ them here. Keep this file small.
 """
 from __future__ import annotations
 
-from fastapi import FastAPI, Request
-from fastapi.templating import Jinja2Templates
+import warnings
+from pathlib import Path
 
-from app import settings
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
+
+from app import csrf, settings
+from app.db import connect
+from app.routes import auth
 
 templates = Jinja2Templates(directory=str(settings.TEMPLATES))
 
 
-def create_app() -> FastAPI:
+def create_app(database_path: Path | None = None) -> FastAPI:
     app = FastAPI(title="IPHS 400 MP2 CMS")
+    app.state.db_path = Path(database_path or settings.DATABASE_PATH)
+    app.state.templates = templates
+    if settings.SECRET_KEY == settings.DEV_SECRET_KEY:
+        warnings.warn("CMS_SECRET_KEY is not set; session cookies are forgeable.")
+    with connect(app.state.db_path):
+        pass  # creates the schema on a fresh database
+    # https_only is off: the console runs locally over http (ADR-001).
+    app.add_middleware(SessionMiddleware, secret_key=settings.SECRET_KEY,
+                       same_site="lax", https_only=False, max_age=60 * 60 * 12)
+
+    @app.exception_handler(auth.NotSignedIn)
+    def not_signed_in(request: Request, exc: auth.NotSignedIn):
+        return RedirectResponse("/login", status_code=303)
+
+    app.include_router(auth.router)
+
+    # Every signed-in admin console page lives on this router; /admin itself
+    # (the public landing, T00) is registered below on the app.
+    admin = APIRouter(prefix="/admin", dependencies=[Depends(auth.current_user)])
+
+    @admin.get("/dashboard")
+    def dashboard(request: Request, user=Depends(auth.current_user)):
+        return templates.TemplateResponse(
+            request, "admin/dashboard.html",
+            {"title": "Dashboard", "user": user,
+             "csrf_token": csrf.token_for(request)})
+
+    @admin.get("/{rest:path}")
+    def admin_unknown(rest: str):
+        raise HTTPException(status_code=404)
+
+    app.include_router(admin)
 
     @app.get("/admin")
     def admin_home(request: Request):
