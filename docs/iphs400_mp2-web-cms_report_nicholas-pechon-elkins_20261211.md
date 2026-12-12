@@ -2,85 +2,77 @@
 
 Nicholas Pechon-Elkins · 2026-12-11 · repo https://github.com/Npelkins/iphs400-mp2-cms · site https://npelkins.github.io/iphs400-mp2-cms/
 
-> OUTLINE ONLY. Every bullet is a fact or a prompt for you. Turn each into your own sentences, cut what
-> you don't need, and delete these notes and every "YOU:" line before you submit. Target 1-2 pages.
-> Sources for each fact are in `notes/report-raw-material.md`.
-
 ## 1. What I built, and which grill decisions were mine
 
-- What it is (one or two sentences, your words): a local admin console (FastAPI, Jinja, SQLite) that
-  writes content; `cms publish` renders only Published content to static `site/`; `cms deploy` pushes to
-  GitHub Pages. The console never goes on the public internet.
-- Who it is for: you, presenting your TSLL 2026 study of how ChatGPT, Claude and Gemini read ambiguous
-  early modern Spanish scenes in Don Quixote, with an assistant who drafts.
-- Size: 8 tickets (#2 to #9), 166 passing tests, about 1,500 lines of app code.
-- Roles: one Admin (publishes, edits Published content) and Editors (write and edit their own Drafts).
-- Decisions that were mine (pick 3 to 5; say why each one):
-  - Corrections, not revisions (ADR-003): any change to ever-Published content needs a dated public note,
-    and there is no revision history. The three options I rejected are in the ADR.
-  - "Any save" rule: even a nav-order or Related-page change needs a Correction.
-  - Only a Published Page can displace the home page.
-  - The Admin can edit ever-Published items with a Correction; Editors cannot (this overrode ADR-004).
-  - Translation keeps two meanings in the glossary.
-  - Slides win over the model's guesses: Dorotea 6/12, Sancho shown first as II.10 then corrected to
-    II.33, the attendee question rewritten as a FAQ.
-- How I made them mine (this is the human-input point the rubric looks for): I asked to use my
-  handwritten prep answers instead of the model's recommendations, and had every question asked one by
-  one with my earlier answer, the recommendation, alternatives and a free-text box.
-- YOU: one decision where your answer and the model's recommendation differed, and what you said.
+I built a local admin console that writes content and is for myself and for presenting/publicizing my TSLL 2026 study presentation of how AI models---represented synecdochically by the contemporary (September 2026) ChatGPT, Claude, and Gemini models---rewrote ambiguous passages when reading a text in a non-English language from hundreds of years ago (Early Modern Spanish), demonstrating either their lack of full reading comprehension or attempts of 'dumbing down' the text to a reader. 
+
+There were 8 tickets (#2--#9), as although the /to-tickets initially yielded a proposal of dividing the work up into 9 tickets, I disagreed with that assessment, and requested a division of work into 8 tickets instead, merged to 8 tickets by folding the proposed Related-pages ticket (T06) into T04. This resulted in 8 tickets against the AI models recommended 9 tickets. In addition, there were 166 tests passed and about 1500 lines of code for the app. 
+
+The roles include the Admin and Editors. The Admin may edit Published content and publish content, while the Editors may write and edit Drafts (that they may create).
+
+I made quite a few decisions during development: that any change to ever-Published content requires a note of that correction at the bottom of that page; that this rule applies to any save, even including a single correction of a typo; that only a PUBLISHED page may replace the current home page, so that no draft page may ever become the home page; that editors may never edit published content, only administrators may; and that the website uses the glosses from my slides rather than the ones created by the model before it had read/consulted the slides.
+
+I made these decisions my own by quite often not accepting the '... (RECOMMENDED)' choices/decisions, but rather either choosing the non-recommended options or writing my own options whenever I deemed the options created by the model insufficient.
+
+One decision for which my answer and the model's recommendation differed occurred when the AI suggested a layout that didn't match the flow of my 17-slide TSLL presentation. The AI model recommended 3 groups (The study / Scenes / Reader paths) to neatly organize the content. Instead, I overrode the AI so this information followed the same order of presentation as were in my slides (set-up, then examples, then scoring, then findings) so separate headings were not needed.
 
 ## 2. Where the AI drifted or invented, and what caught it
 
-- The instance (T08 seed): the first seeded text contained readings of Ginés, Dorotea and Canario, an
-  English gloss of the Sancho quotation, a "what it asks" column and Reader-path advice that nothing in
-  my material supported.
-- What caught it: the `/code-review` Spec sub-agent (comment on issue #9). Not the tests (they were green)
-  and not me on first read.
-- Fix: cut to supported facts, then replaced with the real text from my 17 slides.
-- Why it was hard to see (your angle): fluent, plausible, scholarly-sounding text.
-- YOU: what you felt when you read the reviewer's finding, and what you would check next time.
-- Other catches, one line each if there is room:
-  - Handover race (T07): two simultaneous handovers could leave two Admins. Fixed with `begin immediate`
-    and a unique index.
-  - Forged Correction note on a Draft (T05) would have shown publicly on first Publish.
-  - My own slides disagreed (Dorotea 7/12 vs 6/12; Sancho II.10 vs II.33), found while seeding.
-  - The assistant once said ADR-003 and the research terms were written when neither was; it corrected
-    itself on the next turn.
-  - The admin was unstyled and its links 404'd; found by looking at screenshots, not by any test.
+The AI model drifted when it invented plausible narratives for the English gloss of the Sancho quotation with a "what it asks" column and Reader-path that was not supported by my research slide materials. This includes the Ginés, Dorotea and Canario Scenes, the Sancho gloss, and the "attendee asked" anecdotes and glossed "riñas" as "quarrels" (where my slide had "scoldings"). This was particularly upsetting since it is easy to slip past human reviewers.
+
+These invented narratives were difficult to detect because the AI model writes in convincing and authoritative academic style. My fix was to cut the invented narratives and replace them with real text from my 17 slides. 
+
+However, the spec sub-agent caught the AI error on issue #9. 
+
+Some other errors and suboptimal issues caught with review were:
+- (by AI) the admin was unstyled with 404 links detected only with screenshots (not tests).
+- the AI claimed it wrote ADR-003 and research terms when it had not (it fixed itself the next iteration)
+- the reviewer discovered a security hole in a forged note attached to a never published draft that could've been seen publicly if Published.  
+
 
 ## 3. Skills, prompts and resources, and why those
 
-- Skills in order: `/research`, `/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement` (tdd then
-  review), `/code-review` (Standards and Spec in parallel).
-- Why: the grill and spec made the decisions mine before any code; the ticket loop kept one ticket per
-  session; the two-axis review is what caught the drift above.
-- Prompts that mattered (quoted in the README too):
-  - "accept all eight recommendations but use my human answers where possible ..."
-  - "iterate over each using AskUserQuesions tool ..."
-- Resources: field notes from WordPress Playground, the client brief, the 17-slide TSLL deck (read with
-  poppler), the manual and rubric, `CONTEXT.md` (26 terms) and ADR-003.
-- Scripts: `phase4.sh` (ticket runner), `usage_report.py`, `check_submission.py`.
-- YOU: one skill you would skip next time, and one you would use earlier.
+I used mattpocock skill in this rough order:
+
+- /research
+- /grill-with-docs
+- /to-spec 
+- /to-tickets
+- /implement (with tdd then review)
+- /code-review (Standards and Spec in parallel)
+
+The grill-with-docs and to-spec steps established my own personal decisions and ensured they were complete and coherent before proceeding to any coding. This minimizes the chance of basic architectural mistakes and major rewrites.
+
+The to-ticket loops decomposed the spec into coherent and tractable tasks that all ran in one session. The reviews used subagents. The Standards and Spec parallel code-review worked together to catch drift.
+
+Per the README.md, the two prompts that mattered most were:
+- "accept all eight recommendations but use my human answers where possible ..."
+- "iterate over each using AskUserQuestion tool ..."
+
+The WordPress Playground field notes, client brief and my 17-slide presentation for TSLL 2026 were all key resources used to start the project. In addition, the self-guided MP2 manual and scoring rubric guided development to address the key project goals as described in the rubric. As we learned this semester studying mattpocock, he uses CONTEXT.md to define domain specific keyterms (28 terms).
+
+The AI created a script to check the project as it was being developed including:
+- (AI created) phase4.sh ticket runner
+- (in MP2 repo) usage_report.py to generate usage reports
+- (in MP2 repo) check_submission.py to periodic check for compliance with submission requirements.
+
+Next time, I would probably force the AI to prioritize my 17-slide TSLL presentation since that is the ground truth of the research content. This may have prevented the convincing yet wrong fluid academic writing and drift seen when the AI invented content it had not read. Instead, I would push off the coding to a later time when it has a better more accurate set of tickets.
 
 ## 4. What I would add next, and what the budget data told me
 
-- Next (your pick): admin polish, meaning the site title in the admin header and a better mobile layout
-  for the content list. YOU: one more item if you have one.
-- The plan (`notes/token-budget-plan.md`): about 210% of a 5-hour window (3 windows), about 40% of the
-  weekly cap.
-- The ledger: 88% of a 5-hour window and 11% of the weekly cap, 120 rows.
-- By stage (plan vs actual, 5-hour window):
-  - research: planned 5% on Haiku low, actual 11% on Opus medium.
-  - grill + spec + tickets: planned 25%, actual 32% (15 + 11 + 6).
-  - implementation: planned 20% per ticket (about 140% for T01 to T07), actual 12% total for T01 to T07,
-    16% for T08.
-- What the data says (your words): planning on Opus cost more than planned, implementation on Sonnet far
-  less, because the decisions were already written down. YOU: what you would budget differently.
-- Caveats to state honestly:
-  - T01 to T07 show only 2 to 4 logged turns each. My explanation: I used the answers I had handwritten.
-  - T08 absorbs later work (slides, redeploys, admin links); its context reached 89% before compaction.
-  - The plan's first cut, "review on medium instead of high", never happened; reviews ran inside the
-    ticket sessions, so their cost is not separate in the ledger.
-- A decision I regret (required by the manual's "include the specific"): YOU. Candidates from the record:
-  seeding Sancho as II.10 against my own grill answer, which I then reversed; research on Opus not Haiku;
-  letting T08 run past 60% context before compacting.
+The current CMS system has a very plain and unattractive UI. This is a known problem we discussed in class, but it is even worse using Sonnet 5.5 models to create the UI and not using specialized UI design skills or tools. If there were more time I would focus on improving the visual UI of the CMS website including standards visual main menu bars and submenus where appropriate.
+
+Token maxxing did not really become a problem. Most of the mattpocock SWE pipeline was completed within a single 5hr window budget for my $20/mo subscription. My official logged ledger figures were 88% of a 5-hour window and 11% of the weekly cap, 120 rows.
+
+By stage: (1) RESEARCH planned for 5% on Haiku low but in fact used 11% on Opus medium (Opus was the top model for the most complex, abstract and critical decisions), (2) GRILL+SPEC+TICKETS: planned for 25% but actual usage was 32% (15% grill, 11% spec, 6% tickets), (3) IMPLEMENTATION: planned for 20% per ticket (7 tickets = 140% for T01-T07) but actual was 12% total for T01-T07 plus 16% alone for T08
+
+The errors in initial estimations were (1) HIGHER due primarily from using Opus instead of the original Haiku for initial planning and key decisions and (2) LOWER due to implementation using Sonnet since the plan was well-laid out and clear.
+
+NOTES:
+
+- My decision for T01-T07 were only 2-4 logged turns each not because I relied on the AI but instead because I had the answers already handwritten.
+- Ticket T08 combined work didn't include slides, redeploys, admin links. The ledger's T08 label stayed so later work was logged under it. The context window reached 89% before auto compaction. The logged T08 ticket was large that may be explored in the future for breaking into several smaller tickets.
+- The reviews made on medium instead of on high and instead of being reviewed afterwards reviews were made within each ticket session. Thus, there is no breakout costs for review.
+
+The biggest decision regret was creating a conflict between my own slide header (II.10) and my grill answer 24 (II.33). Specifically, I chose II.10 but later changed my mind that later had to be clarified. The second best practice I would change is not letting the context window exceed 30-40% before compaction (for T08 it got up to 89%).
+

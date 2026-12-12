@@ -80,16 +80,14 @@ and Spec). Each ticket has its review comment on its GitHub issue (#2 to #9).
 > iterate over each using AskUserQuesions tool with your Recommendation, my previous handwritten
 > response, other possible reponses and a free response where i can type a free text responses
 
-**One real model failure.** TODO (your words): in T08 the first seed contained interpretive claims
-about the Ginés, Dorotea and Canario Scenes, an English gloss of the Sancho quotation and Reader-path
-advice that none of my material supported. The `/code-review` Spec sub-agent caught it (comment on
-issue #9); I cut it and replaced it with the text from my own slides. Write what it looked like when you
-saw it and why it was easy to miss.
+**One real model failure.** 
+In T08, since the model had access to the original slides yet had not read or consulted them, it hallucinated scholarly-sounding commentary with feigned confidence. Only one of the many guesses ended up turning out correct: the Ginés: 'alcurnia' to 'apellido.' Meanwhile, the Sancho, Dorotea, and Canario scene guesses were incorrect. So the AI wrote relevantly and within the general requests, but its lack of research/reading the required docs led it to not use all of its resources, which in this case were necessary for writing the information. For instance, it had thus glossed Early Modern Spanish 'riñas' as en 'quarrels,' unlike the original slides, wherein the same word had been glossed as 'scoldings.' This is but one example, but I wish not to bore with too many details. This major issue was caught by the `/code-review`.
 
-**What I wrote myself.** TODO (your words): the grill answers, the spec choices, the corrections rule
-(ADR-003), the slide content, and the decisions where I overrode the model (see the report).
+**What I wrote myself.** 
+I wrote the entire slide presentation, which drove most of the answers and content. In addition, I modified or entered new decisions and responses to open questions & decisions using AskUserQuestion tool while iterating over questions. This includes the handwritten grill answers, which I wrote rather than relying on the model for, as well as a great many corrections, and putting the Sancho correction back into the report, after I had chosen to remove it when asked. This is because I had changed my mind after this decision. Another instance of a correction is changing the '7/12' Dorotea into '6/12,' alongside an FAQ post that hallucinated the anecdote of an attendee asking a particular question---rather than just putting in the FAQ question verbatim as would be most truthful.
 
-**What I would not trust it with.** TODO (your words): one or two sentences.
+**What I would not trust it with.** 
+I would not trust it with detailed domain-expert scholarly research, such as interpreting these complex & subtle passages itself. Particularly, literature from centuries ago in a non-English language that may require close analysis and domain expertise. The language model used is good enough to present scholarly analysis with high confidence, which could confuse or mislead human readers.
 
 ### Backends used
 
