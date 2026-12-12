@@ -19,7 +19,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app import csrf, settings
 from app.db import connect
-from app.routes import auth
+from app.routes import auth, content as content_routes
 
 templates = Jinja2Templates(directory=str(settings.TEMPLATES))
 
@@ -41,6 +41,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         return RedirectResponse("/login", status_code=303)
 
     app.include_router(auth.router)
+    app.include_router(content_routes.router)  # before the /admin catch-all
 
     # Every signed-in admin console page lives on this router; /admin itself
     # (the public landing, T00) is registered below on the app.

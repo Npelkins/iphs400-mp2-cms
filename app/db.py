@@ -15,6 +15,19 @@ create table if not exists users (
     active integer not null default 1 check (active in (0, 1)),
     created_at text not null default (strftime('%Y-%m-%d', 'now'))
 );
+
+create table if not exists content (
+    id integer primary key,
+    kind text not null check (kind in ('post', 'page')),
+    title text not null,
+    slug text not null unique,
+    body text not null default '',
+    status text not null default 'draft' check (status in ('draft', 'published')),
+    ever_published integer not null default 0 check (ever_published in (0, 1)),
+    author_id integer not null references users (id),
+    created_at text not null,
+    updated_at text not null
+);
 """
 
 

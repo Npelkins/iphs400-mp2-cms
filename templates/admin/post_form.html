@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{{ '/admin/posts/%d/edit' % item.id if item else '/admin/posts/new' }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <p><label>Title <input name="title" value="{{ values.title }}" required></label></p>
+    <p><label>Slug (blank: suggested from the title) <input name="slug" value="{{ values.slug }}"></label></p>
+    <p><label>Body (Markdown)<br><textarea name="body" rows="16" cols="80">{{ values.body }}</textarea></label></p>
+    <p>
+      <button type="submit">Save draft</button>
+      <button type="submit" formaction="/admin/preview" formtarget="_blank">Preview</button>
+      <a href="/admin/posts">Cancel</a>
+    </p>
+  </form>
+  <script>
+    // Suggest a slug from the title while the slug is untouched (server also does this).
+    const title = document.querySelector('[name=title]');
+    const slug = document.querySelector('[name=slug]');
+    let touched = slug.value !== '';
+    slug.addEventListener('input', () => { touched = true; });
+    title.addEventListener('input', () => {
+      if (!touched) slug.value = title.value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    });
+  </script>
+{% endblock %}
