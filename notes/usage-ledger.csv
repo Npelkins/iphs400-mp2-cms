@@ -117,3 +117,8 @@ ts,session,phase,provider,model,effort,ctx_pct,five_h_pct,weekly_pct
 2026-12-12T01:56:52Z,b9f7365d,T08,anthropic,Sonnet 5.5,medium,89.0,88,13
 2026-12-12T01:56:57Z,b9f7365d,T08,anthropic,Sonnet 5.5,medium,89.0,88,13
 2026-12-12T01:57:04Z,b9f7365d,T08,anthropic,Sonnet 5.5,medium,89.0,89,13
+2026-12-12T01:57:10Z,b9f7365d,T08,anthropic,Sonnet 5.5,medium,89.0,89,13
+2026-12-12T01:57:16Z,b9f7365d,T08,anthropic,Sonnet 5.5,medium,89.0,89,13
+2026-12-12T01:58:50Z,b9f7365d,T08,anthropic,Sonnet 5.5,medium,25.0,92,13
+2026-12-12T02:03:19Z,b9f7365d,T08,anthropic,Sonnet 5.5,medium,28.0,0,13
+2026-12-12T02:04:21Z,b9f7365d,T08,anthropic,Sonnet 5.5,medium,28.0,1,13
