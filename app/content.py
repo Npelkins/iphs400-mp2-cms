@@ -80,6 +80,11 @@ def counts(db_path: Path) -> dict[str, int]:
     return result
 
 
+def get_by_slug(db_path: Path, slug: str) -> sqlite3.Row | None:
+    with connect(db_path) as db:
+        return db.execute("select * from content where slug = ?", (slug,)).fetchone()
+
+
 def get_item(db_path: Path, item_id: int) -> sqlite3.Row | None:
     with connect(db_path) as db:
         return db.execute("select * from content where id = ?", (item_id,)).fetchone()

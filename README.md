@@ -17,6 +17,20 @@ cp .env.example .env
 uv run cms serve        # then open http://localhost:8000/admin  -> "T00: hello admin"
 ```
 
+## The TSLL 2026 site in three commands
+
+```bash
+uv run python scripts/seed_demo.py   # users + the study's Pages, Posts, one Draft, one Correction
+uv run cms publish                   # render Published content into site/
+uv run cms deploy                    # push site/ to the gh-pages branch
+```
+
+Public URL (GitHub Pages, once `cms deploy` has run and Pages is set to `gh-pages` / root):
+<https://npelkins.github.io/iphs400-mp2-cms/>
+
+The seed reads `CMS_ADMIN_PASSWORD` and `CMS_EDITOR_PASSWORD` from `.env`; the site title
+comes from `CMS_SITE_TITLE`. Running the seed twice adds nothing.
+
 ## What is here
 
 ```text
