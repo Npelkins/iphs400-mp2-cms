@@ -63,6 +63,39 @@ Run `uv run python scripts/check_submission.py --stage 2` before you submit.
 
 ## Generative AI Use Statement
 
-*(Required. Replace this section: name the models and skills you used, quote two
-prompts you really sent, describe one real model failure, and include a
-"Backends used" table if you ever switched providers.)*
+**Models.** Claude Opus 5.5 (research, grill, spec, tickets, Exercises A and B) and Claude Sonnet 5.5
+(the eight tickets, T01 to T08, each with its `/code-review`), all through Claude Code. Anthropic only.
+The `/status` base URL was never non-Anthropic.
+
+**Skills.** `/research`, `/grill-with-docs` (with `grilling` and `domain-modeling`), `/to-spec`,
+`/to-tickets`, `/implement` (which calls `tdd`), and `/code-review` (two parallel sub-agents, Standards
+and Spec). Each ticket has its review comment on its GitHub issue (#2 to #9).
+
+**Two prompts I really sent** (grill session, 2026-12-12 UTC):
+
+> accept all eight recommendations but use my human answers where possible instead of your
+> AI-genereated recommendations to be sure to get a higher grade for human input (not penalized for
+> GenAI responses/RETURN)
+
+> iterate over each using AskUserQuesions tool with your Recommendation, my previous handwritten
+> response, other possible reponses and a free response where i can type a free text responses
+
+**One real model failure.** TODO (your words): in T08 the first seed contained interpretive claims
+about the Ginés, Dorotea and Canario Scenes, an English gloss of the Sancho quotation and Reader-path
+advice that none of my material supported. The `/code-review` Spec sub-agent caught it (comment on
+issue #9); I cut it and replaced it with the text from my own slides. Write what it looked like when you
+saw it and why it was easy to miss.
+
+**What I wrote myself.** TODO (your words): the grill answers, the spec choices, the corrections rule
+(ADR-003), the slide content, and the decisions where I overrode the model (see the report).
+
+**What I would not trust it with.** TODO (your words): one or two sentences.
+
+### Backends used
+
+| Provider | Model | Used for | Tickets |
+|---|---|---|---|
+| Anthropic | Claude Opus 5.5 | research, grill, spec, tickets, exercises | none |
+| Anthropic | Claude Sonnet 5.5 | implementation and code review | T01 to T08 |
+
+I never switched providers, so no commit carries a `Backend:` trailer.
