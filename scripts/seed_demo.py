@@ -27,7 +27,7 @@ def main() -> int:
     from app.seed import seed
 
     seed(settings.DATABASE_PATH, admin_pw, editor_pw)
-    print(f"Seeded {settings.DATABASE_PATH}: users, Pages, Posts, one Draft, one Correction.")
+    print(f"Seeded {settings.DATABASE_PATH}: users, Pages, Posts, one Draft.")
     return 0
 
 

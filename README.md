@@ -9,18 +9,25 @@ Do not fork: a fork arrives without an Issues tab, and your tickets live in Issu
 2. `docs/mp2-grading-rubric_20260922.md` — how you are graded. Read it **before** you build or revise.
 3. `docs/mp2-setup_context-threshold-hook_20260922.md` — Exercise A, in Part 4 of the manual.
 
-## Run it
+## Run locally
+
+Needs Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
-cp .env.example .env
-uv run cms serve        # then open http://localhost:8000/admin  -> "T00: hello admin"
+cp .env.example .env                # then edit: a long CMS_SECRET_KEY and your own passwords
+set -a; source .env; set +a         # the app and the seed read these from the environment
+uv run python scripts/seed_demo.py  # creates cms.db with the users and the study content
+uv run cms serve                    # http://localhost:8000/login
 ```
+
+Sign in as `admin@example.test` with `CMS_ADMIN_PASSWORD`, or `editor@example.test` with
+`CMS_EDITOR_PASSWORD`. Tests: `uv run pytest`.
 
 ## The TSLL 2026 site in three commands
 
 ```bash
-uv run python scripts/seed_demo.py   # users + the study's Pages, Posts, one Draft, one Correction
+uv run python scripts/seed_demo.py   # users + the study's Pages, Posts, one Draft
 uv run cms publish                   # render Published content into site/
 uv run cms deploy                    # push site/ to the gh-pages branch
 ```

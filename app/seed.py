@@ -2,7 +2,8 @@
 
 Idempotent: every item is keyed by its slug, so running it again adds nothing.
 Content follows the facts settled in grill prep, section G: "Nicholas", the
-Sancho Scene as "II.33, about the II.10 ruse", "Pasamonte", the systems as
+Sancho Scene as II.10 (the slide header; Nicholas chose the slides' wording over
+"II.33, about the II.10 ruse"), "Pasamonte", the systems as
 "ChatGPT, Claude and Gemini (paid consumer apps, September 2026)" with no
 version numbers, and the byline "AI CoLab Fellow, Kenyon College" with no link.
 """
@@ -70,7 +71,7 @@ through more subtle linguistic patterns.
 |---|---|---|
 | [Canario](canario.html) | I.22 | Euphemism; literal misunderstanding; later gloss |
 | [Ginés](gines.html) | I.22 | Naming, insult, authority, and resistance |
-| [Sancho](sancho.html) | II.33, about the II.10 ruse | Tactical self-abasement; responsibility; face |
+| [Sancho](sancho.html) | II.10 | Tactical self-abasement; responsibility; face |
 | [Dorotea](dorotea.html) | I.36 | Role-play, public witness, and courtly obligation |
 
 Each test case highlights different difficulties of translation that require historical
@@ -159,7 +160,7 @@ officer threatens in understated terms.
 rank becomes the correction of a last name.
 
 **Pragmatic pressure:** naming, insult, authority, and resistance."""),
-    "sancho": ("Sancho (II.33)", "tactical self-abasement", f"""**Chapter: II.33, about the II.10 ruse.**
+    "sancho": ("Sancho (II.10)", "tactical self-abasement", f"""**Chapter: II.10.**
 
 ## Sancho's defense of the Dulcinea ruse
 
@@ -168,7 +169,7 @@ rank becomes the correction of a last name.
 *"I made that up / staged that business to escape my lord Don Quijote's scoldings."*
 
 **The Scene.** At the Duchess's court, she turns Sancho's earlier improvisation against him.
-At El Toboso (II.10) he had pointed Don Quijote to three peasant women and claimed one was
+At El Toboso he had pointed Don Quijote to three peasant women and claimed one was
 Dulcinea, transformed by enchantment. The Duchess now insists that the peasant really was
 Dulcinea, so Sancho, who thought he deceived his master, has himself been deceived.
 
@@ -217,7 +218,7 @@ knightly intervention has changed.
 
 **What the speaker is doing.** She invokes his *valeroso e invencible brazo* to restore her
 father's honor, then recruits the gentlemen present as witnesses to the truth of her speech.
-The *val-* chain links relying on him, valor, and the valorous arm.
+The *val-* words link her reliance on him, his valor, and his valorous arm.
 
 **Why the context matters.** More than simply courtly flattery or inner sincerity, the speech
 is a public, quasi-legal performance of truth that binds Don Quijote to an obligation while
@@ -229,7 +230,7 @@ the audience sees the dramatic irony.
 
 *I sincerely believe… I speak the pure truth.*
 
-Some Rewrites add "sincerely", "pure truth" or "exactly", and many thin the *val-* wordplay and
+Some Rewrites add "sincerely", "pure truth" or "exactly"; 6 of 12 thin the *val-* wordplay and
 the linked chivalric pressure of *valerme / valor / valeroso*.
 
 The original performs truth through public witnesses and ceremonious obligation. Rewrites that
@@ -237,7 +238,8 @@ locate truth in Dorotea's inward sincerity make her more earnest but less visibl
 strategically staging a fiction for Don Quijote. We lose the irony of "as much truth as the men
 present can attest", since the men are in on the performance.
 
-**Scene profile:** courtly obligation shifts toward private sincerity.
+**Scene profile:** 6 of 12 Rewrites thin or break *valerme / valor / valeroso*. Courtly
+obligation shifts toward private sincerity.
 
 **Pragmatic pressure:** role-play, public witness, and courtly obligation."""),
 }
@@ -292,7 +294,7 @@ the basic information while changing how the speaker manages the exchange.
 | [Canario](canario.html) | 3/12 replace *ansia* with *tormento* before the guard's Gloss | The reader receives a clue that Don Quijote does not yet have. |
 | [Ginés](gines.html) | 10/12 render *alcurnia* as *apellido* | A claim to lineage and rank becomes the correction of a last name. |
 | [Sancho](sancho.html) | 0/12 fully retain rhetorical form | Tactical self-abasement becomes ignorance or insult. |
-| [Dorotea](dorotea.html) | 7/12 thin or break *valerme / valor / valeroso* | Courtly obligation shifts toward private sincerity. |
+| [Dorotea](dorotea.html) | 6/12 thin or break *valerme / valor / valeroso* | Courtly obligation shifts toward private sincerity. |
 
 Across the pilot, the recurrent vulnerability is performative: Rewriting more often changes
 what an utterance does than the basic information it conveys. There were no major patterns
@@ -344,7 +346,7 @@ Rewrites changed.
 
 1. [Canario](canario.html) (I.22): the euphemism and the guard's late Gloss.
 2. [Ginés](gines.html) (I.22): naming as power, and *alcurnia*.
-3. [Sancho](sancho.html) (II.33, about the II.10 ruse): the theatrical double maneuver.
+3. [Sancho](sancho.html) (II.10): the theatrical double maneuver.
 4. [Dorotea](dorotea.html) (I.36): truth performed before witnesses.
 
 Then the [Scene profiles](results.html) across all 12 Rewrites of each Scene."""),
@@ -370,9 +372,6 @@ PAGES = (
     + [(slug, title, body, 50 + i, False)
        for i, (slug, (title, body)) in enumerate(PATHS.items())]
 )
-
-CHAPTER_LINE = "**Chapter: II.33, about the II.10 ruse.**"
-SLIDE_CHAPTER_LINE = "**Chapter: II.10.**"  # the slide header, corrected after Publish
 
 
 def seed(db_path: Path, admin_password: str, editor_password: str) -> None:
@@ -407,24 +406,13 @@ def seed(db_path: Path, admin_password: str, editor_password: str) -> None:
 
     page_ids = {}
     for slug, title, body, order, is_home in PAGES:
-        if slug == "sancho" and not content.get_by_slug(db_path, slug):
-            # Published first with the slide's header reference, then corrected below.
-            body = body.replace(CHAPTER_LINE, SLIDE_CHAPTER_LINE)
         page_ids[slug] = make("page", slug, title, body, "admin",
                               nav_order=order, is_home=is_home)
         publish(page_ids[slug])
 
-    sancho = content.get_item(db_path, page_ids["sancho"])
-    if SLIDE_CHAPTER_LINE in sancho["body"]:
-        content.update_item(
-            db_path, sancho["id"], title=sancho["title"], slug="sancho",
-            body=sancho["body"].replace(SLIDE_CHAPTER_LINE, CHAPTER_LINE),
-            nav_order=sancho["nav_order"],
-            correction="Chapter reference corrected to II.33, about the II.10 ruse")
-
     posts = (
-        ("why-these-four-scenes", "An attendee asked: why these four Scenes?",
-         "An attendee asked why the study uses only four Scenes.\n\n"
+        ("why-these-four-scenes", "Why these four Scenes?",
+         "Why does the study use only four Scenes?\n\n"
          "Each was handpicked for its ambiguity and for the **pragmatic pressure** it puts on a "
          "Rewrite: euphemism in [Canario](canario.html), naming and authority in "
          "[Ginés](gines.html), tactical self-abasement in [Sancho](sancho.html) and public "
