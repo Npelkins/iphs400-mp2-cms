@@ -3,8 +3,25 @@
   <h1>Content</h1>
   <p><a href="/admin/posts/new">New post</a> · <a href="/admin/pages/new">New page</a> · <a href="/admin/dashboard">Dashboard</a></p>
   {% if flash %}<p role="status"><strong>{{ flash }}</strong></p>{% endif %}
+  <form method="get" action="/admin/posts">
+    <label>Kind <select name="kind">
+      <option value="">All</option>
+      <option value="post" {{ 'selected' if selected.kind == 'post' }}>Post</option>
+      <option value="page" {{ 'selected' if selected.kind == 'page' }}>Page</option>
+    </select></label>
+    <label>Status <select name="status">
+      <option value="">All</option>
+      <option value="draft" {{ 'selected' if selected.status == 'draft' }}>Draft</option>
+      <option value="published" {{ 'selected' if selected.status == 'published' }}>Published</option>
+    </select></label>
+    <label>Author <select name="author">
+      <option value="">All</option>
+      {% for u in authors %}<option value="{{ u.id }}" {{ 'selected' if selected.author == u.id|string }}>{{ u.display_name }}</option>{% endfor %}
+    </select></label>
+    <button type="submit">Filter</button>
+  </form>
   <table>
-    <thead><tr><th>Title</th><th>Kind</th><th>Status</th><th>Author</th><th>Updated</th><th></th></tr></thead>
+    <thead><tr><th>Title</th><th>Kind</th><th>Status</th><th>Author</th><th>Updated</th><th>You can edit</th><th></th></tr></thead>
     <tbody>
     {% for item, editable, deletable in rows %}
       <tr>
@@ -13,6 +30,7 @@
         <td>{{ item.status | capitalize }}</td>
         <td>{{ item.author }}</td>
         <td>{{ item.updated_at[:10] }}</td>
+        <td data-editable="{{ 'yes' if editable else 'no' }}">{{ 'Yes' if editable else '—' }}</td>
         <td>
           {% if editable %}<a href="/admin/{{ item.kind }}s/{{ item.id }}/edit">Edit</a>{% endif %}
           {% if can_publish %}
@@ -30,7 +48,7 @@
         </td>
       </tr>
     {% else %}
-      <tr><td colspan="6">Nothing yet.</td></tr>
+      <tr><td colspan="7">Nothing yet.</td></tr>
     {% endfor %}
     </tbody>
   </table>

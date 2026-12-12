@@ -1,7 +1,31 @@
 {% extends "base.html" %}
 {% block content %}
   <h1>Dashboard</h1>
-  <p>Signed in as {{ user.display_name }} ({{ user.role }}).</p>
+  <p>Signed in as {{ user.display_name }} ({{ user.role }}).
+     <a href="/admin/posts">All content</a></p>
+  <table>
+    <thead><tr><th></th><th>Draft</th><th>Published</th></tr></thead>
+    <tbody>
+      <tr><th>Posts</th><td data-count="post-draft">{{ counts['post-draft'] }}</td><td data-count="post-published">{{ counts['post-published'] }}</td></tr>
+      <tr><th>Pages</th><td data-count="page-draft">{{ counts['page-draft'] }}</td><td data-count="page-published">{{ counts['page-published'] }}</td></tr>
+    </tbody>
+  </table>
+  <h2>Drafts awaiting review</h2>
+  <table>
+    <thead><tr><th>Title</th><th>Kind</th><th>Author</th><th>Updated</th></tr></thead>
+    <tbody>
+    {% for item, editable in review %}
+      <tr>
+        <td>{% if editable %}<a href="/admin/{{ item.kind }}s/{{ item.id }}/edit">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</td>
+        <td>{{ item.kind | capitalize }}</td>
+        <td>{{ item.author }}</td>
+        <td>{{ item.updated_at[:10] }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4">No Drafts waiting.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
   <form method="post" action="/logout">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <button type="submit">Sign out</button>

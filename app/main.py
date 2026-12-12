@@ -17,7 +17,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
-from app import csrf, settings
+from app import settings
 from app.db import connect
 from app.routes import auth, content as content_routes
 
@@ -43,16 +43,10 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(content_routes.router)  # before the /admin catch-all
 
-    # Every signed-in admin console page lives on this router; /admin itself
-    # (the public landing, T00) is registered below on the app.
+    # Catch-all for unknown /admin/... URLs: anonymous visitors are sent to sign
+    # in, signed-in users get a 404. /admin itself (the public landing, T00) is
+    # registered below on the app.
     admin = APIRouter(prefix="/admin", dependencies=[Depends(auth.current_user)])
-
-    @admin.get("/dashboard")
-    def dashboard(request: Request, user=Depends(auth.current_user)):
-        return templates.TemplateResponse(
-            request, "admin/dashboard.html",
-            {"title": "Dashboard", "user": user,
-             "csrf_token": csrf.token_for(request)})
 
     @admin.get("/{rest:path}")
     def admin_unknown(rest: str):

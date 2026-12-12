@@ -27,6 +27,12 @@ def create_user(db_path: Path, *, email: str, display_name: str,
             (_norm_email(email), display_name, _hasher.hash(password), role))
 
 
+def list_users(db_path: Path) -> list[sqlite3.Row]:
+    with connect(db_path) as db:
+        return db.execute("select id, display_name from users "
+                          "order by display_name").fetchall()
+
+
 def get_user(db_path: Path, user_id: int) -> sqlite3.Row | None:
     with connect(db_path) as db:
         return db.execute("select * from users where id = ?",

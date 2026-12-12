@@ -6,7 +6,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from app import content, csrf
+from app import content, csrf, users
 from app.markdown import render
 from app.routes.auth import current_user, require_admin
 
@@ -42,14 +42,39 @@ def _int(text: str, default: int = 0) -> int | None:
         return None
 
 
+def _filter(value: str, allowed: tuple[str, ...]) -> str | None:
+    if value and value not in allowed:
+        raise HTTPException(400, f"Unknown filter value “{value}”.")
+    return value or None
+
+
+@router.get("/dashboard")
+def dashboard(request: Request, user=Depends(current_user)):
+    db = request.app.state.db_path
+    return _page(request, "admin/dashboard.html", {
+        "title": "Dashboard", "user": user, "counts": content.counts(db),
+        "review": [(i, content.can_edit(user, i))
+                   for i in content.list_items(db, status="draft")]})
+
+
 @router.get("/posts")
 @router.get("/pages")
-def content_list(request: Request, user=Depends(current_user)):
-    items = content.list_items(request.app.state.db_path)
+def content_list(request: Request, user=Depends(current_user), kind: str = "",
+                 status: str = "", author: str = ""):
+    db = request.app.state.db_path
+    kind = _filter(kind, tuple(SECTIONS.values()))
+    status = _filter(status, ("draft", "published"))
+    author_id = _int(author, default=None)
+    if author.strip() and author_id is None:
+        raise HTTPException(400, "Unknown author.")
+    items = content.list_items(db, kind=kind, status=status, author_id=author_id)
     rows = [(i, content.can_edit(user, i), content.can_delete(user, i))
             for i in items]
     return _page(request, "admin/post_list.html", {
         "title": "Content", "rows": rows, "can_publish": content.can_publish(user),
+        "authors": users.list_users(db),
+        "selected": {"kind": kind or "", "status": status or "",
+                     "author": str(author_id or "")},
         "flash": request.session.pop("flash", None)})
 
 

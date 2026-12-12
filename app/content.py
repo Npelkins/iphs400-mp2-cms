@@ -57,12 +57,27 @@ def can_publish(user: sqlite3.Row) -> bool:
     return user["role"] == "admin"
 
 
-def list_items(db_path: Path) -> list[sqlite3.Row]:
+def list_items(db_path: Path, *, kind: str | None = None, status: str | None = None,
+               author_id: int | None = None) -> list[sqlite3.Row]:
+    """Every item, newest-updated first, optionally filtered (filters combine)."""
     with connect(db_path) as db:
         return db.execute(
             "select c.*, u.display_name as author from content c "
-            "join users u on u.id = c.author_id order by c.updated_at desc, c.id desc"
-        ).fetchall()
+            "join users u on u.id = c.author_id "
+            "where (? is null or c.kind = ?) and (? is null or c.status = ?) "
+            "and (? is null or c.author_id = ?) "
+            "order by c.updated_at desc, c.id desc",
+            (kind, kind, status, status, author_id, author_id)).fetchall()
+
+
+def counts(db_path: Path) -> dict[str, int]:
+    """Items per kind and status, e.g. {"post-draft": 1, ...}; zeros included."""
+    result = {f"{k}-{s}": 0 for k in ("post", "page") for s in ("draft", "published")}
+    with connect(db_path) as db:
+        for row in db.execute("select kind, status, count(*) as n from content "
+                              "group by kind, status"):
+            result[f"{row['kind']}-{row['status']}"] = row["n"]
+    return result
 
 
 def get_item(db_path: Path, item_id: int) -> sqlite3.Row | None:
