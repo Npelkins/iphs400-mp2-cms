@@ -117,23 +117,26 @@ labelled (B7b).
 3. `/to-tickets` → 7–9 `ticket` issues, each with acceptance criteria and a
    `Blocked by` line (S1.5, B2), each a vertical slice.
 
-Proposed ticket set (the manual fixes none; the grill may change it):
+Ticket set as published on 2026-12-11 (spec #1, tickets #2–#9). The grill
+merged Related pages into the Pages ticket, so there are eight, not nine:
 
-| Ticket | Slice | Capability |
-|---|---|---|
-| T01 | User model, argon2, login/logout, seeded admin and editor, CSRF helper | 1 |
-| T02 | Roles: admin-only dependency, editor denied page, access tests | 2 |
-| T03 | Posts: create/edit/list with draft status | 3 |
-| T04 | Publish, unpublish, delete for posts; persistence across restart | 3 |
-| T05 | Pages CRUD and public navigation | 4 |
-| T06 | Markdown rendering, nh3 sanitizing, editor preview | 5, 7 |
-| T07 | Dashboard counts and filterable content list | 5 |
-| T08 | User management: create, change role, deactivate | 6 |
-| T09 | `cms publish` full export: published only, relative paths, nav; `seed_demo.py` | 7 |
+| Ticket | Issue | Slice | Capability | Blocked by |
+|---|---|---|---|---|
+| T01 | #2 | Sign in/out: users, argon2, CSRF, per-test database, seeded Admin and Editor | 1, 2 | none |
+| T02 | #3 | Draft Posts: slug rules, shared Markdown renderer (nh3), preview, fidelity test | 3, 5, 7 | #2 |
+| T03 | #4 | Publish/Unpublish, slug lock, Editor limits, Posts export | 2, 3, 7 | #3 |
+| T04 | #5 | Pages, flat nav, home page, Related pages | 4, 7 | #4 |
+| T05 | #6 | Corrections on anything ever Published (ADR-003) | 3, 4 | #5 |
+| T06 | #7 | Dashboard counts, awaiting-review list, filterable content list | 5 | #5 |
+| T07 | #8 | User management: create, deactivate, Admin handover | 2, 6 | #2 |
+| T08 | #9 | Seed the real TSLL content, end-to-end export test, deploy | 7 | #6, #7, #8 |
+
+Working order: T01 → T02 → T03 (then Phase 5) → T07 → T04 → T05/T06 → T08.
+T07 needs only T01, so it can move earlier if a session is short.
 
 Every ticket touches model, route, template and test (B3: ≥3 of 4).
 
-### Phase 4 — Ticket loop (T01–T09)
+### Phase 4 — Ticket loop (T01–T08)
 Per ticket, in blocking order:
 1. `echo T0N > .claude/state/phase`; `/clear`; `/implement #N` (drives `/tdd`).
    The transcript must open with `/clear` then `/implement` (B6b).
@@ -145,7 +148,8 @@ Per ticket, in blocking order:
    comment above the close.
 6. Context: at 50% finish the cycle, at 60% `/compact keep: …`, at 80%
    `/handoff` and copy to `docs/handoff/`. At most one `auto` compaction overall.
-7. After T01 and T03: `uv run python scripts/usage_report.py --remaining 6`.
+7. After T01: `uv run python scripts/usage_report.py --remaining 7`; after T03:
+   `--remaining 5`.
 8. Record one real drift instance (ticket, quoted code or claim, what caught it)
    for the report (G1b).
 
@@ -154,13 +158,13 @@ state-changing form; no file over 500 lines; no commented-out code; no literal
 `PASSWORD=`, `SECRET`, `api_key` or `sk-` strings in new commits beyond what the
 template already has (D5 grep, R:414); ask before any dependency.
 
-### Phase 5 — Stage 1 checkpoint (after T03)
+### Phase 5 — Stage 1 checkpoint (after T03, #4)
 `uv run cms publish` and `uv run cms deploy`; Settings → Pages → `gh-pages`
 root; `git grep -n 'href="/\|src="/' gh-pages -- '*.html'` returns nothing;
 `check_submission.py --stage 1` reports 0 failures; `git tag mp2-mvp` and push
 (S1.6–S1.8, H3).
 
-### Phase 6 — Hardening and evidence (after T09)
+### Phase 6 — Hardening and evidence (after T08, #9)
 - Clean-clone rehearsal of the judge's path: `uv sync`, `cp .env.example .env`,
   `seed_demo.py`, `cms serve --port 8000`, `pytest` (C1–C7, E1, E4).
 - D2: replay one POST per form without the token. D3: editor and anonymous tests
@@ -185,10 +189,10 @@ tag, report attached (H4).
 | Stage 1 | 15 | Phases 1–5 |
 | A Authenticity | 17 | Section 3 items; Phases 1, 3, 4, 6 |
 | B Workflow | 17 | Phases 2–4 (ordering and timestamps cannot be repaired afterwards) |
-| C Functionality | 15 | T01–T09, Phase 6 rehearsal |
-| D Security | 8 | T01, T02, T06, Phase 6 |
+| C Functionality | 15 | T01–T08, Phase 6 rehearsal |
+| D Security | 8 | T01, T02, T03, T07, Phase 6 |
 | E Tests and code | 8 | Every ticket, Phase 6 |
-| F Site and UX | 7 | T05, T09, Phase 6 |
+| F Site and UX | 7 | T04, T06, T08, Phase 6 |
 | G Report and docs | 6 | Phase 6 |
 | H Compliance | 7 | Phases 5–7 (H5 at risk: late) |
 
