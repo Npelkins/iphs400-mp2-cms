@@ -17,9 +17,9 @@ from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
-from app import settings
+from app import csrf, settings, users
 from app.db import connect
-from app.routes import auth, content as content_routes
+from app.routes import auth, content as content_routes, users as user_routes
 
 templates = Jinja2Templates(directory=str(settings.TEMPLATES))
 
@@ -40,8 +40,18 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     def not_signed_in(request: Request, exc: auth.NotSignedIn):
         return RedirectResponse("/login", status_code=303)
 
+    @app.exception_handler(auth.NotAllowed)
+    def not_allowed(request: Request, exc: auth.NotAllowed):
+        user_id = request.session.get("user_id")
+        return templates.TemplateResponse(
+            request, "admin/denied.html",
+            {"title": "Not allowed", "csrf_token": csrf.token_for(request),
+             "user": users.get_user(request.app.state.db_path, user_id)},
+            status_code=403)
+
     app.include_router(auth.router)
     app.include_router(content_routes.router)  # before the /admin catch-all
+    app.include_router(user_routes.router)
 
     # Catch-all for unknown /admin/... URLs: anonymous visitors are sent to sign
     # in, signed-in users get a 404. /admin itself (the public landing, T00) is

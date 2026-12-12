@@ -27,6 +27,40 @@ def create_user(db_path: Path, *, email: str, display_name: str,
             (_norm_email(email), display_name, _hasher.hash(password), role))
 
 
+class HandoverRefused(Exception):
+    pass
+
+
+def all_users(db_path: Path) -> list[sqlite3.Row]:
+    with connect(db_path) as db:
+        return db.execute("select id, email, display_name, role, active, created_at "
+                          "from users order by role, display_name").fetchall()
+
+
+def set_active_by_id(db_path: Path, user_id: int, active: bool) -> None:
+    with connect(db_path) as db:
+        db.execute("update users set active = ? where id = ?", (int(active), user_id))
+
+
+def hand_over(db_path: Path, acting_id: int, target_id: int) -> None:
+    """Make an active Editor the Admin and the acting Admin an Editor, in one
+    transaction, so there is always exactly one Admin."""
+    with connect(db_path) as db:
+        db.execute("begin immediate")  # take the write lock before checking anything
+        acting = db.execute("select * from users where id = ?", (acting_id,)).fetchone()
+        target = db.execute("select * from users where id = ?", (target_id,)).fetchone()
+        if (acting is None or target is None or acting["role"] != "admin"
+                or acting_id == target_id or target["role"] != "editor"
+                or not target["active"]):
+            raise HandoverRefused
+        demoted = db.execute("update users set role = 'editor' "
+                             "where id = ? and role = 'admin'", (acting_id,))
+        promoted = db.execute("update users set role = 'admin' where id = ? "
+                              "and role = 'editor' and active = 1", (target_id,))
+        if demoted.rowcount != 1 or promoted.rowcount != 1:
+            raise HandoverRefused  # connection closes uncommitted: both changes roll back
+
+
 def list_users(db_path: Path) -> list[sqlite3.Row]:
     with connect(db_path) as db:
         return db.execute("select id, display_name from users "

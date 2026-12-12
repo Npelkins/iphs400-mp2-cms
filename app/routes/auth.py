@@ -11,6 +11,10 @@ class NotSignedIn(Exception):
     pass
 
 
+class NotAllowed(Exception):
+    """A signed-in user reached an Admin-only screen."""
+
+
 def current_user(request: Request):
     """Dependency: the signed-in, still-active user, else send them to sign in.
 
@@ -28,7 +32,7 @@ def current_user(request: Request):
 def require_admin(user=Depends(current_user)):
     """Dependency for Admin-only actions."""
     if user["role"] != "admin":
-        raise HTTPException(403, "Only the Admin can do this.")
+        raise NotAllowed
     return user
 
 

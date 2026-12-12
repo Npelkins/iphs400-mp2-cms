@@ -2,7 +2,7 @@
 {% block content %}
   <h1>Dashboard</h1>
   <p>Signed in as {{ user.display_name }} ({{ user.role }}).
-     <a href="/admin/posts">All content</a></p>
+     <a href="/admin/posts">All content</a>{% if user.role == 'admin' %} · <a href="/admin/users">Users</a>{% endif %}</p>
   <table>
     <thead><tr><th></th><th>Draft</th><th>Published</th></tr></thead>
     <tbody>

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Users</h1>
+  <p><a href="/admin/dashboard">Dashboard</a> · <a href="/admin/posts">Content</a></p>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for p in people %}
+      <tr>
+        <td>{{ p.display_name }}</td><td>{{ p.email }}</td>
+        <td>{{ p.role | capitalize }}</td><td>{{ 'Active' if p.active else 'Deactivated' }}</td>
+        <td>
+        {% if p.id != user.id %}
+          <form method="post" action="/admin/users/{{ p.id }}/{{ 'deactivate' if p.active else 'reactivate' }}" style="display:inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit">{{ 'Deactivate' if p.active else 'Reactivate' }}</button>
+          </form>
+          {% if p.role == 'editor' and p.active %}<a href="/admin/users/{{ p.id }}/handover">Make Admin…</a>{% endif %}
+        {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <h2>New user</h2>
+  <form method="post" action="/admin/users/new">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <p><label>Email <input type="email" name="email" value="{{ values.email }}" required></label></p>
+    <p><label>Display name <input name="display_name" value="{{ values.display_name }}" required></label></p>
+    <p><label>Role <select name="role"><option value="editor" selected>Editor</option></select></label></p>
+    <p><label>Initial password <input type="password" name="password" required minlength="{{ min_password }}"></label></p>
+    <p><button type="submit">Create user</button></p>
+  </form>
+{% endblock %}

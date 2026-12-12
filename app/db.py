@@ -16,6 +16,9 @@ create table if not exists users (
     created_at text not null default (strftime('%Y-%m-%d', 'now'))
 );
 
+-- At most one Admin, ever (the handover demotes before it promotes).
+create unique index if not exists one_admin on users (role) where role = 'admin';
+
 create table if not exists content (
     id integer primary key,
     kind text not null check (kind in ('post', 'page')),

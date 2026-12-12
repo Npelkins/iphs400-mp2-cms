@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Not allowed</h1>
+  <p>This screen is for the Admin only.{% if user %} You are signed in as {{ user.display_name }} ({{ user.role }}).{% endif %}</p>
+  <p><a href="/admin/dashboard">Back to the dashboard</a></p>
+  <form method="post" action="/logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit">Sign out</button>
+  </form>
+{% endblock %}
