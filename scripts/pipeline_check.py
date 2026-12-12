@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check Phase 3 (grill, spec, tickets) against the rubric, chunk by chunk.
 
-    python3 scripts/pipeline_check.py
+    python3 scripts/pipeline_check.py               # rubric chunks
+    python3 scripts/pipeline_check.py --decisions   # + spec vs notes/grill-prep.md
 
   1. grill-transcript  a transcript in docs/transcripts/ runs /grill-with-docs (S1.3)
   2. glossary          CONTEXT.md has >= 8 terms, counting client-domain ones apart
@@ -121,6 +122,39 @@ def check_spec_first() -> str:
     return "spec predates every ticket"
 
 
+# Decisions from notes/grill-prep.md. `--decisions` reports which ones the spec
+# mentions. Informational only: the grill may change a decision, and the spec
+# may word it differently. A "?" means "read the spec for this one".
+DECISIONS = [
+    ("one admin only (Q4)", r"only (one )?admin|single admin|sole admin|one admin"),
+    ("editor drafts only, cannot publish (Q2, Q20)", r"editor[^.]*(cannot|can't|may not|not able to)[^.]*publish|only (the )?admin[^.]*publish"),
+    ("editor cannot edit published content (Q29)", r"editor[^.]*(cannot|can't|may not)[^.]*(edit|change)[^.]*published|published[^.]*admin[- ]only"),
+    ("unpublish returns to draft (Q13)", r"unpublish"),
+    ("visible correction note (Q12)", r"correction"),
+    ("slugs unique site-wide (Q28)", r"slug[^.]*unique|unique[^.]*slug"),
+    ("slugs locked once published (Q14)", r"slug[^.]*(lock|immutable|cannot be changed|fixed|frozen)"),
+    ("pages show last-updated date (Q8)", r"last[- ]updated"),
+    ("one page per scene (Q6)", r"scene"),
+    ("drafts awaiting review on dashboard (Q3)", r"dashboard[^.]*(draft|review)|(draft|review)[^.]*dashboard"),
+    ("accents and guillemets preserved (Q15)", r"accent|guillemet|diacritic|unicode|utf-?8"),
+    ("out of scope: search (Q22)", r"search"),
+    ("out of scope: reader comments (Q22)", r"comment"),
+    ("out of scope: reader accounts (Q22)", r"reader account|public account|account"),
+    ("out of scope: rewrite dataset (Q22)", r"dataset|raw rewrites|48 rewrites"),
+]
+
+
+def report_decisions() -> None:
+    specs = gh_issues("spec")
+    if not specs:
+        print("decisions: no spec issue yet")
+        return
+    body = specs[0]["body"].lower()
+    print(f"\nDecisions from notes/grill-prep.md vs spec #{specs[0]['number']}:")
+    for label, pat in DECISIONS:
+        print(f"  {'yes' if re.search(pat, body) else '?  '}  {label}")
+
+
 CHUNKS = [
     ("grill-transcript", check_grill_transcript),
     ("glossary", check_glossary),
@@ -139,6 +173,8 @@ def main() -> int:
             failed += 1
             print(f"TODO  {name:<17} {exc}")
     print(f"\n{len(CHUNKS) - failed}/{len(CHUNKS)} chunks done")
+    if "--decisions" in sys.argv[1:]:
+        report_decisions()
     return 1 if failed else 0
 
 
