@@ -76,3 +76,17 @@ ts,session,phase,provider,model,effort,ctx_pct,five_h_pct,weekly_pct
 2026-12-12T01:02:37Z,46dafd99,spec,anthropic,Opus 5.5,high,22.0,51,8
 2026-12-12T01:03:01Z,46dafd99,spec,anthropic,Opus 5.5,high,22.0,51,8
 2026-12-12T01:03:35Z,46dafd99,spec,anthropic,Opus 5.5,high,22.0,51,8
+2026-12-12T01:05:36Z,b9f7365d,T01,anthropic,Sonnet 5.5,medium,19.0,52,8
+2026-12-12T01:05:49Z,b9f7365d,T01,anthropic,Sonnet 5.5,medium,19.0,52,8
+2026-12-12T01:06:26Z,b9f7365d,T01,anthropic,Sonnet 5.5,medium,21.0,54,8
+2026-12-12T01:07:41Z,b9f7365d,T02,anthropic,Sonnet 5.5,medium,25.0,55,8
+2026-12-12T01:07:57Z,b9f7365d,T02,anthropic,Sonnet 5.5,medium,25.0,55,8
+2026-12-12T01:08:17Z,b9f7365d,T02,anthropic,Sonnet 5.5,medium,26.0,56,9
+2026-12-12T01:12:50Z,b9f7365d,T03,anthropic,Sonnet 5.5,medium,31.0,58,9
+2026-12-12T01:13:16Z,b9f7365d,T03,anthropic,Sonnet 5.5,medium,32.0,59,9
+2026-12-12T01:13:48Z,b9f7365d,T03,anthropic,Sonnet 5.5,medium,33.0,59,9
+2026-12-12T01:16:17Z,b9f7365d,T04,anthropic,Sonnet 5.5,medium,39.0,61,9
+2026-12-12T01:17:16Z,b9f7365d,T04,anthropic,Sonnet 5.5,medium,41.0,63,9
+2026-12-12T01:20:47Z,b9f7365d,T05,anthropic,Sonnet 5.5,medium,43.0,63,9
+2026-12-12T01:24:48Z,b9f7365d,T05,anthropic,Sonnet 5.5,medium,46.0,64,10
+2026-12-12T01:25:17Z,b9f7365d,T05,anthropic,Sonnet 5.5,medium,47.0,66,10
