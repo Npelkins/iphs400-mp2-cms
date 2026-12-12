@@ -78,24 +78,52 @@ def _save(db, sql: str, params: tuple) -> None:
         raise
 
 
+def _clear_other_homes(db, item_id: int) -> None:
+    db.execute("update content set is_home = 0 where is_home = 1 and id != ?",
+               (item_id,))
+
+
 def create_item(db_path: Path, *, kind: str, title: str, slug: str, body: str,
-                author_id: int) -> None:
+                author_id: int, nav_order: int = 0, is_home: bool = False,
+                related_page_id: int | None = None) -> None:
     now = _now()
     with connect(db_path) as db:
-        _save(db, "insert into content (kind, title, slug, body, author_id, "
-                  "created_at, updated_at) values (?, ?, ?, ?, ?, ?, ?)",
-              (kind, title, slug, body, author_id, now, now))
+        cur = db.cursor()
+        _save(cur, "insert into content (kind, title, slug, body, author_id, "
+                   "nav_order, is_home, related_page_id, created_at, updated_at) "
+                   "values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              (kind, title, slug, body, author_id, nav_order, int(is_home),
+               related_page_id, now, now))
+        if is_home:
+            _clear_other_homes(db, cur.lastrowid)
 
 
-def update_item(db_path: Path, item_id: int, *, title: str, slug: str,
-                body: str) -> None:
+def update_item(db_path: Path, item_id: int, *, title: str, slug: str, body: str,
+                nav_order: int = 0, is_home: bool = False,
+                related_page_id: int | None = None) -> None:
     with connect(db_path) as db:
         current = db.execute("select * from content where id = ?",
                              (item_id,)).fetchone()
         if ever_published(current) and slug != current["slug"]:
             raise SlugLocked
-        _save(db, "update content set title = ?, slug = ?, body = ?, updated_at = ? "
-                  "where id = ?", (title, slug, body, _now(), item_id))
+        _save(db, "update content set title = ?, slug = ?, body = ?, nav_order = ?, "
+                  "is_home = ?, related_page_id = ?, updated_at = ? where id = ?",
+              (title, slug, body, nav_order, int(is_home), related_page_id,
+               _now(), item_id))
+        if is_home:
+            _clear_other_homes(db, item_id)
+
+
+def pages(db_path: Path) -> list[sqlite3.Row]:
+    with connect(db_path) as db:
+        return db.execute("select * from content where kind = 'page' "
+                          "order by title").fetchall()
+
+
+def posts_naming(db_path: Path, page_id: int) -> int:
+    with connect(db_path) as db:
+        return db.execute("select count(*) from content where related_page_id = ?",
+                          (page_id,)).fetchone()[0]
 
 
 def delete_item(db_path: Path, item_id: int) -> None:
@@ -131,3 +159,18 @@ def published_posts(db_path: Path) -> list[sqlite3.Row]:
             "join users u on u.id = c.author_id "
             "where c.kind = 'post' and c.status = 'published' "
             "order by c.first_published_at desc, c.id desc").fetchall()
+
+
+def published_pages(db_path: Path) -> list[sqlite3.Row]:
+    """Published Pages for the export; nav order, then title."""
+    with connect(db_path) as db:
+        rows = db.execute("select * from content where kind = 'page' and "
+                          "status = 'published'").fetchall()
+    # Sorted here, not in SQL, so accented and mixed-case titles break ties sensibly.
+    return sorted(rows, key=lambda r: (r["nav_order"], slugify(r["title"])))
+
+
+def get_page(db_path: Path, page_id: int) -> sqlite3.Row | None:
+    with connect(db_path) as db:
+        return db.execute("select * from content where id = ? and kind = 'page'",
+                          (page_id,)).fetchone()

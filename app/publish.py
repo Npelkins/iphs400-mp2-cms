@@ -31,29 +31,65 @@ def environment() -> Environment:
     )
 
 
+def _page_href(page, prefix: str) -> str:
+    """Relative link to a Page from a file `prefix` levels up from the root."""
+    return prefix + ("index.html" if page["is_home"] else f"{page['slug']}.html")
+
+
 def render_site(out: Path | None = None, db_path: Path | None = None) -> Path:
     """Rebuild the site from scratch from Published content only."""
     out = out or settings.SITE
     db_path = Path(db_path or settings.DATABASE_PATH)
-    posts = content.published_posts(db_path) if db_path.exists() else []
+    have_db = db_path.exists()
+    pages = content.published_pages(db_path) if have_db else []
+    posts = content.published_posts(db_path) if have_db else []
+    home = next((p for p in pages if p["is_home"]), None)
     if out.exists():
         shutil.rmtree(out)
     (out / "posts").mkdir(parents=True)
     env = environment()
-    site = {"site_title": settings.SITE_TITLE}
     (out / "style.css").write_text(CSS)
-    (out / "index.html").write_text(
-        env.get_template("public/home.html").render(
-            title=settings.SITE_TITLE, items=[], css_path="style.css",
-            home_path="index.html", posts_path="posts/index.html"))
-    deep = dict(css_path="../style.css", home_path="../index.html",
-                posts_path="index.html", **site)
+
+    def chrome(prefix: str) -> dict:
+        """Context every page shares: relative links that depend on its depth."""
+        return {
+            "site_title": settings.SITE_TITLE,
+            "css_path": prefix + "style.css",
+            "home_path": prefix + "index.html",
+            "posts_path": "index.html" if prefix else "posts/index.html",
+            "nav": [{"title": p["title"], "href": _page_href(p, prefix)}
+                    for p in pages if not p["is_home"]],
+        }
+
+    def page_html(page, prefix: str) -> str:
+        related = [{"title": p["title"], "href": f"{prefix}posts/{p['slug']}.html",
+                    "date": p["first_published_at"][:10]}
+                   for p in posts if p["related_page_id"] == page["id"]]
+        return env.get_template("public/page.html").render(
+            title=page["title"], page=page, body_html=render(page["body"]),
+            updated=page["updated_at"][:10], related_posts=related, **chrome(prefix))
+
+    if home:
+        (out / "index.html").write_text(page_html(home, ""))
+    else:
+        (out / "index.html").write_text(
+            env.get_template("public/home.html").render(
+                title=settings.SITE_TITLE, items=[], **chrome("")))
+    for page in pages:
+        if not page["is_home"]:
+            (out / f"{page['slug']}.html").write_text(page_html(page, ""))
+
     (out / "posts" / "index.html").write_text(
         env.get_template("public/posts_index.html").render(
-            title="Posts", posts=posts, **deep))
+            title="Posts", posts=posts, **chrome("../")))
+    published_page_by_id = {p["id"]: p for p in pages}
     for post in posts:
+        related = published_page_by_id.get(post["related_page_id"])
         (out / "posts" / f"{post['slug']}.html").write_text(
             env.get_template("public/post.html").render(
                 title=post["title"], post=post, body_html=render(post["body"]),
-                **deep))
+                related_page=(None if related is None else
+                              {"title": related["title"],
+                               "href": _page_href(related, "../")}),
+                **chrome("../")))
     return out

@@ -4,5 +4,6 @@
     <h1>{{ post.title }}</h1>
     <p><small>By {{ post.author }} · {{ post.first_published_at[:10] }}</small></p>
     {{ body_html | safe }}
+    {% if related_page %}<p>About: <a href="{{ related_page.href }}">{{ related_page.title }}</a></p>{% endif %}
   </article>
 {% endblock %}

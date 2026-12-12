@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
   <h1>Content</h1>
-  <p><a href="/admin/posts/new">New post</a> · <a href="/admin/dashboard">Dashboard</a></p>
+  <p><a href="/admin/posts/new">New post</a> · <a href="/admin/pages/new">New page</a> · <a href="/admin/dashboard">Dashboard</a></p>
   {% if flash %}<p role="status"><strong>{{ flash }}</strong></p>{% endif %}
   <table>
     <thead><tr><th>Title</th><th>Kind</th><th>Status</th><th>Author</th><th>Updated</th><th></th></tr></thead>
@@ -14,15 +14,15 @@
         <td>{{ item.author }}</td>
         <td>{{ item.updated_at[:10] }}</td>
         <td>
-          {% if editable %}<a href="/admin/posts/{{ item.id }}/edit">Edit</a>{% endif %}
+          {% if editable %}<a href="/admin/{{ item.kind }}s/{{ item.id }}/edit">Edit</a>{% endif %}
           {% if can_publish %}
-          <form method="post" action="/admin/posts/{{ item.id }}/{{ 'unpublish' if item.status == 'published' else 'publish' }}" style="display:inline">
+          <form method="post" action="/admin/{{ item.kind }}s/{{ item.id }}/{{ 'unpublish' if item.status == 'published' else 'publish' }}" style="display:inline">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button type="submit">{{ 'Unpublish' if item.status == 'published' else 'Publish' }}</button>
           </form>
           {% endif %}
           {% if deletable %}
-          <form method="post" action="/admin/posts/{{ item.id }}/delete" style="display:inline">
+          <form method="post" action="/admin/{{ item.kind }}s/{{ item.id }}/delete" style="display:inline">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button type="submit">Delete</button>
           </form>

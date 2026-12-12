@@ -30,6 +30,16 @@ _Avoid_: track, journey, tour
 The one **Page** a **Post** follows up on; that **Page** lists its **Posts**.
 _Avoid_: parent, category, tag
 
+**Nav order**:
+The number that places a **Page** in the site navigation (lowest first, title breaks
+ties). Only **Pages** have one.
+_Avoid_: weight, position
+
+**Home page**:
+The one **Page** written to `index.html` and left out of the navigation; the site
+title links to it. Marking another **Page** as home replaces it.
+_Avoid_: front page, landing page
+
 **Correction**:
 A dated public note recording a change to content that was ever **Published**,
 whether edited while **Published** or changed and then republished.

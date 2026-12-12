@@ -23,6 +23,9 @@ create table if not exists content (
     slug text not null unique,
     body text not null default '',
     status text not null default 'draft' check (status in ('draft', 'published')),
+    nav_order integer not null default 0,           -- Pages
+    is_home integer not null default 0 check (is_home in (0, 1)),  -- Pages; at most one
+    related_page_id integer references content (id),  -- Posts; optional
     first_published_at text,  -- null until first Published; "ever Published" means set
     author_id integer not null references users (id),
     created_at text not null,

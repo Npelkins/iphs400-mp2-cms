@@ -9,7 +9,10 @@
 <body>
   <header>
     <a href="{{ home_path | default('index.html') }}">{{ site_title | default(title) }}</a>
-    {% if posts_path %}<nav><a href="{{ posts_path }}">Posts</a></nav>{% endif %}
+    {% if posts_path %}<nav>
+      {% for item in nav | default([]) %}<a href="{{ item.href }}">{{ item.title }}</a>
+      {% endfor %}<a href="{{ posts_path }}">Posts</a>
+    </nav>{% endif %}
   </header>
   <main>{% block content %}{% endblock %}</main>
   <footer><small>IPHS 400 Mini-Project #2</small></footer>
