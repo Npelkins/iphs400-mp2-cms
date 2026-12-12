@@ -121,9 +121,9 @@ answers decide what goes into `CONTEXT.md` and the published pages.
     > Pasamonte everywhere. *(picked)*
 26. The three AI systems are unnamed except for ChatGPT on slide 16. Will the
     site name all three (and their versions and run dates)?
-    > Name all three, with versions and run dates. TODO: names, versions, dates. *(picked)*
+    > Name all three, with run dates; versions only once confirmed (see 30). *(picked, revised in 30)*
 27. "AI CoLab Fellow": should the site say where (Kenyon?) and link to it?
-    > Name and link. TODO: institution and URL. *(picked)*
+    > Name only: "AI CoLab Fellow, Kenyon College", no link (see 30). *(revised in 30)*
 
 ## H. Your terms for the glossary (rubric S1.2: at least 8 client-domain terms)
 
@@ -166,7 +166,12 @@ uses your words, not mine:
 30. (From answering 26–27.) Names, versions and run dates of the three AI systems
     (slide 16 names only ChatGPT), and the institution and URL of the AI CoLab
     fellowship.
-    > ChatGPT, Claude and Gemini; versions TODO. Run dates: before TSLL 2026, exact month TODO. Fellowship: AI CoLab, Kenyon College; link TODO. *(picked)*
+    > ChatGPT, Claude and Gemini, paid tiers, run 1–21 September 2026 (before Opus 5.5, Sonnet 5.5
+    > and Gemini 4 Argon). The site says "ChatGPT, Claude and Gemini (paid consumer apps,
+    > September 2026)" with no version numbers, since the exact versions aren't confirmed.
+    > Likely candidates from a web search on 2026-12-11, unconfirmed: ChatGPT GPT-5.5/5.6 family;
+    > Claude Opus 5, Sonnet 5 or Fable 5; Gemini 3.x (3.8 Flash dated Sep 2).
+    > Fellowship: AI CoLab Fellow, Kenyon College, no link. *(answered in chat)*
 
 **Section F (18–21)** was picked from drafts built on answers 1–17 and 22. These
 are the grill's stop questions, so say them in your own words in the session.
