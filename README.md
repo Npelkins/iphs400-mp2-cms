@@ -27,7 +27,7 @@ Sign in as `admin@example.test` with `CMS_ADMIN_PASSWORD`, or `editor@example.te
 ## The TSLL 2026 site in three commands
 
 ```bash
-uv run python scripts/seed_demo.py   # users + the study's Pages, Posts, one Draft
+uv run python scripts/seed_demo.py   # users + the study's Pages, Posts, one Draft, one Correction
 uv run cms publish                   # render Published content into site/
 uv run cms deploy                    # push site/ to the gh-pages branch
 ```

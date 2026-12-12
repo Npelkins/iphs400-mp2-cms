@@ -32,7 +32,7 @@ def test_pages_exist_and_home_opens_with_main_finding(site):
 def test_nav_order_reader_paths_last_then_posts(site):
     nav = re.search(r"<nav>(.*?)</nav>", text(site, "canario.html"), re.S).group(1)
     labels = re.findall(r">([^<]+)</a>", nav)
-    assert labels == ["The experiment", "Canario (I.22)", "Ginés (I.22)", "Sancho (II.10)",
+    assert labels == ["The experiment", "Canario (I.22)", "Ginés (I.22)", "Sancho (II.33)",
                       "Dorotea (I.36)", "The coding scheme", "Results and takeaways",
                       "Reader path: language teachers", "Reader path: Cervantes scholars",
                       "Reader path: LLM researchers", "Posts"]
@@ -61,11 +61,11 @@ def test_all_paths_relative(site):
         assert 'href="/' not in t and 'src="/' not in t, f
 
 
-def test_sancho_quotation_byte_for_byte_with_the_slide_chapter(site):
+def test_sancho_quotation_byte_for_byte_and_correction_shown(site):
     sancho = text(site, "sancho.html")
     assert QUOTE in sancho
-    assert "Chapter: II.10.</strong>" in sancho     # the slide header's reference, as chosen
-    assert "Corrections" not in sancho              # no Correction on the seeded Sancho page
+    assert "II.33, about the II.10 ruse" in sancho
+    assert "Chapter reference corrected to II.33, about the II.10 ruse" in sancho
 
 
 def test_results_table_and_facts(site):
@@ -110,7 +110,7 @@ def test_seeding_twice_creates_no_duplicates(tmp_path):
     with sqlite3.connect(db) as c:
         after = [c.execute(f"select count(*) from {t}").fetchone()[0]
                  for t in ("users", "content", "corrections")]
-    assert before == after and before[0] == 2
+    assert before == after and before[2] == 1 and before[0] == 2
 
 
 def test_seeded_users_can_sign_in(site):
