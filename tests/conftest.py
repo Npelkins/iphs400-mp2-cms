@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import os
 import re
+import tempfile
 
 import pytest
 from fastapi.testclient import TestClient
 
+os.environ["CMS_DATABASE"] = os.path.join(tempfile.mkdtemp(), "import-time.db")  # never touch the repo cms.db
 os.environ.setdefault("CMS_SECRET_KEY", "test-secret-not-for-production")
 
 from app.main import create_app  # noqa: E402

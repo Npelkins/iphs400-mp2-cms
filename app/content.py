@@ -25,15 +25,35 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+class SlugLocked(Exception):
+    pass
+
+
+class InvalidTransition(Exception):
+    pass
+
+
+def ever_published(item: sqlite3.Row) -> bool:
+    return item["first_published_at"] is not None
+
+
 def can_edit(item: sqlite3.Row) -> bool:
-    """Any writer may edit a Draft that was never Published."""
-    return not item["ever_published"]
+    """Any writer may edit an item that was never Published.
+
+    Anything ever Published is closed to editing until Corrections (ADR-003)
+    exist, so the Admin is blocked too for now.
+    """
+    return not ever_published(item)
 
 
 def can_delete(user: sqlite3.Row, item: sqlite3.Row) -> bool:
-    if item["ever_published"]:
+    if ever_published(item):
         return False
     return user["role"] == "admin" or item["author_id"] == user["id"]
+
+
+def can_publish(user: sqlite3.Row) -> bool:
+    return user["role"] == "admin"
 
 
 def list_items(db_path: Path) -> list[sqlite3.Row]:
@@ -70,6 +90,10 @@ def create_item(db_path: Path, *, kind: str, title: str, slug: str, body: str,
 def update_item(db_path: Path, item_id: int, *, title: str, slug: str,
                 body: str) -> None:
     with connect(db_path) as db:
+        current = db.execute("select * from content where id = ?",
+                             (item_id,)).fetchone()
+        if ever_published(current) and slug != current["slug"]:
+            raise SlugLocked
         _save(db, "update content set title = ?, slug = ?, body = ?, updated_at = ? "
                   "where id = ?", (title, slug, body, _now(), item_id))
 
@@ -77,3 +101,33 @@ def update_item(db_path: Path, item_id: int, *, title: str, slug: str,
 def delete_item(db_path: Path, item_id: int) -> None:
     with connect(db_path) as db:
         db.execute("delete from content where id = ?", (item_id,))
+
+
+def publish(db_path: Path, item_id: int) -> None:
+    """Draft -> Published. The first Publish records first_published_at for good."""
+    with connect(db_path) as db:
+        cur = db.execute(
+            "update content set status = 'published', "
+            "first_published_at = coalesce(first_published_at, ?) "
+            "where id = ? and status = 'draft'", (_now(), item_id))
+        if cur.rowcount != 1:
+            raise InvalidTransition
+
+
+def unpublish(db_path: Path, item_id: int) -> None:
+    """Published -> Draft. first_published_at is never cleared."""
+    with connect(db_path) as db:
+        cur = db.execute("update content set status = 'draft' "
+                         "where id = ? and status = 'published'", (item_id,))
+        if cur.rowcount != 1:
+            raise InvalidTransition
+
+
+def published_posts(db_path: Path) -> list[sqlite3.Row]:
+    """Published Posts for the export, newest first-published first."""
+    with connect(db_path) as db:
+        return db.execute(
+            "select c.*, u.display_name as author from content c "
+            "join users u on u.id = c.author_id "
+            "where c.kind = 'post' and c.status = 'published' "
+            "order by c.first_published_at desc, c.id desc").fetchall()

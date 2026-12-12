@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse
 
 from app import content, csrf
 from app.markdown import render
-from app.routes.auth import current_user
+from app.routes.auth import current_user, require_admin
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(current_user)])
 
@@ -19,7 +19,7 @@ def _page(request: Request, name: str, ctx: dict, status: int = 200):
 
 def _load(request: Request, item_id: int):
     item = content.get_item(request.app.state.db_path, item_id)
-    if item is None:
+    if item is None or item["kind"] != "post":
         raise HTTPException(404)
     return item
 
@@ -44,7 +44,9 @@ def _validate(title: str, slug: str) -> tuple[str, str, str | None]:
 def post_list(request: Request, user=Depends(current_user)):
     items = content.list_items(request.app.state.db_path)
     rows = [(i, content.can_edit(i), content.can_delete(user, i)) for i in items]
-    return _page(request, "admin/post_list.html", {"title": "Content", "rows": rows})
+    return _page(request, "admin/post_list.html", {
+        "title": "Content", "rows": rows, "can_publish": content.can_publish(user),
+        "flash": request.session.pop("flash", None)})
 
 
 @router.get("/posts/new")
@@ -89,6 +91,8 @@ def edit(request: Request, item_id: int, title: str = Form(""),
             return RedirectResponse("/admin/posts", status_code=303)
         except content.SlugTaken:
             error = f"The slug “{slug}” is already used by another item."
+        except content.SlugLocked:
+            error = "The slug is locked once an item has been Published."
     return _form_page(request, item, {"title": title, "slug": slug, "body": body},
                       error, 400)
 
@@ -96,6 +100,9 @@ def edit(request: Request, item_id: int, title: str = Form(""),
 @router.post("/posts/{item_id}/delete", dependencies=[Depends(csrf.verify)])
 def delete(request: Request, item_id: int, user=Depends(current_user)):
     item = _load(request, item_id)
+    if content.ever_published(item):
+        raise HTTPException(
+            403, "Anything that was ever Published can be Unpublished but not deleted.")
     if not content.can_delete(user, item):
         raise HTTPException(403, "You cannot delete this item.")
     content.delete_item(request.app.state.db_path, item_id)
@@ -106,3 +113,27 @@ def delete(request: Request, item_id: int, user=Depends(current_user)):
 def preview(request: Request, body: str = Form("")):
     return _page(request, "admin/preview.html",
                  {"title": "Preview", "html": render(body), "body": body})
+
+
+_NOT_LIVE = ("{what}. The change is not live until you run `cms publish` and "
+             "`cms deploy`.")
+
+
+def _transition(request: Request, item_id: int, action, what: str):
+    _load(request, item_id)
+    try:
+        action(request.app.state.db_path, item_id)
+    except content.InvalidTransition:
+        raise HTTPException(400, "That item is not in a state that allows this.")
+    request.session["flash"] = _NOT_LIVE.format(what=what)
+    return RedirectResponse("/admin/posts", status_code=303)
+
+
+@router.post("/posts/{item_id}/publish", dependencies=[Depends(csrf.verify), Depends(require_admin)])
+def publish(request: Request, item_id: int):
+    return _transition(request, item_id, content.publish, "Published")
+
+
+@router.post("/posts/{item_id}/unpublish", dependencies=[Depends(csrf.verify), Depends(require_admin)])
+def unpublish(request: Request, item_id: int):
+    return _transition(request, item_id, content.unpublish, "Unpublished")

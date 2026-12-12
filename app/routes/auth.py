@@ -1,7 +1,7 @@
 """Sign in, sign out, and the guard every admin console page uses."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
 from app import csrf, users
@@ -22,6 +22,13 @@ def current_user(request: Request):
     if user is None or not user["active"]:
         request.session.clear()
         raise NotSignedIn
+    return user
+
+
+def require_admin(user=Depends(current_user)):
+    """Dependency for Admin-only actions."""
+    if user["role"] != "admin":
+        raise HTTPException(403, "Only the Admin can do this.")
     return user
 
 

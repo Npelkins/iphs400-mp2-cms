@@ -137,7 +137,7 @@ def test_ever_published_cannot_be_edited(make_app, client_as):
 def mark_published(db_path, pid):
     import sqlite3
     with sqlite3.connect(db_path) as db:
-        db.execute("update content set status='published', ever_published=1 where id=?", (pid,))
+        db.execute("update content set status='published', first_published_at='2026-01-01T00:00:00+00:00' where id=?", (pid,))
 
 
 def delete(c, pid):

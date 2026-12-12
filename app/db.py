@@ -23,7 +23,7 @@ create table if not exists content (
     slug text not null unique,
     body text not null default '',
     status text not null default 'draft' check (status in ('draft', 'published')),
-    ever_published integer not null default 0 check (ever_published in (0, 1)),
+    first_published_at text,  -- null until first Published; "ever Published" means set
     author_id integer not null references users (id),
     created_at text not null,
     updated_at text not null
