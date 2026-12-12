@@ -94,8 +94,8 @@ def test_slug_locked_after_first_publish_even_unpublished(make_app, client_as):
     act(a, pid, "publish"); act(a, pid, "unpublish")
     t = csrf_from(a.get("/admin/posts/new").text)
     r = a.post(f"/admin/posts/{pid}/edit", data={"title": "One", "body": "", "slug": "other",
-               "csrf_token": t}, follow_redirects=False)
-    assert r.status_code == 403  # ever-Published is closed to editing (ADR-004)
+               "correction": "Slug?", "csrf_token": t}, follow_redirects=False)
+    assert r.status_code == 400 and "locked" in r.text
     assert row(make_app, pid)["slug"] == "one"
 
 

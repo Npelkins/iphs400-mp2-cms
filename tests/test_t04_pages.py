@@ -75,11 +75,15 @@ def test_wrong_section_is_404(client_as):
     assert a.get(f"/admin/posts/{pid}/edit").status_code == 404
 
 
-def test_marking_home_clears_other_home(make_app, client_as):
+def test_only_a_published_page_displaces_the_home(make_app, client_as, tmp_path):
     a = client_as("admin")
-    one = make(a, "page", "One", "one", is_home="on")
-    two = make(a, "page", "Two", "two", is_home="on")
+    one = make(a, "page", "One", "one", "first home", is_home="on"); publish(a, "page", one)
+    two = make(a, "page", "Two", "two", "second home", is_home="on")   # still a Draft
+    assert row(make_app, one)["is_home"] == 1
+    assert "first home" in (export(make_app, tmp_path) / "index.html").read_text()
+    publish(a, "page", two)
     assert row(make_app, one)["is_home"] == 0 and row(make_app, two)["is_home"] == 1
+    assert "second home" in (export(make_app, tmp_path) / "index.html").read_text()
 
 
 def test_home_page_written_at_index_and_nav_order(make_app, client_as, tmp_path):

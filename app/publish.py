@@ -61,13 +61,18 @@ def render_site(out: Path | None = None, db_path: Path | None = None) -> Path:
                     for p in pages if not p["is_home"]],
         }
 
+    def corrections(item) -> list[dict]:
+        return [{"note": c["note"], "date": c["created_at"][:10]}
+                for c in content.corrections_for(db_path, item["id"])]
+
     def page_html(page, prefix: str) -> str:
         related = [{"title": p["title"], "href": f"{prefix}posts/{p['slug']}.html",
                     "date": p["first_published_at"][:10]}
                    for p in posts if p["related_page_id"] == page["id"]]
         return env.get_template("public/page.html").render(
             title=page["title"], page=page, body_html=render(page["body"]),
-            updated=page["updated_at"][:10], related_posts=related, **chrome(prefix))
+            updated=page["updated_at"][:10], related_posts=related,
+            corrections=corrections(page), **chrome(prefix))
 
     if home:
         (out / "index.html").write_text(page_html(home, ""))
@@ -88,6 +93,7 @@ def render_site(out: Path | None = None, db_path: Path | None = None) -> Path:
         (out / "posts" / f"{post['slug']}.html").write_text(
             env.get_template("public/post.html").render(
                 title=post["title"], post=post, body_html=render(post["body"]),
+                corrections=corrections(post),
                 related_page=(None if related is None else
                               {"title": related["title"],
                                "href": _page_href(related, "../")}),

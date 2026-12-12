@@ -16,6 +16,10 @@
         {% for p in all_pages %}<option value="{{ p.id }}" {{ 'selected' if values.related_page_id|string == p.id|string }}>{{ p.title }}</option>{% endfor %}
       </select></label></p>
     {% endif %}
+    {% if needs_correction %}
+    <p><label>Correction note (required, shown publicly with today's date)
+      <input name="correction" value="{{ values.correction or '' }}" required></label></p>
+    {% endif %}
     <p><label>Body (Markdown)<br><textarea name="body" rows="16" cols="80">{{ values.body }}</textarea></label></p>
     <p>
       <button type="submit">Save draft</button>

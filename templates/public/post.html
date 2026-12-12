@@ -6,4 +6,5 @@
     {{ body_html | safe }}
     {% if related_page %}<p>About: <a href="{{ related_page.href }}">{{ related_page.title }}</a></p>{% endif %}
   </article>
+  {% include "public/_corrections.html" %}
 {% endblock %}

@@ -46,7 +46,8 @@ def _int(text: str, default: int = 0) -> int | None:
 @router.get("/pages")
 def content_list(request: Request, user=Depends(current_user)):
     items = content.list_items(request.app.state.db_path)
-    rows = [(i, content.can_edit(i), content.can_delete(user, i)) for i in items]
+    rows = [(i, content.can_edit(user, i), content.can_delete(user, i))
+            for i in items]
     return _page(request, "admin/post_list.html", {
         "title": "Content", "rows": rows, "can_publish": content.can_publish(user),
         "flash": request.session.pop("flash", None)})
@@ -70,7 +71,8 @@ def _register(section: str, kind: str) -> None:
     def form_page(request, item, values, error=None, status=200):
         return _page(request, "admin/post_form.html", {
             "title": f"{'Edit' if item else 'New'} {kind}", "item": item,
-            "kind": kind, "section": section, "values": values, "error": error,
+            "kind": kind, "section": section,
+            "needs_correction": bool(item and content.ever_published(item)), "values": values, "error": error,
             "all_pages": content.pages(request.app.state.db_path)}, status)
 
     def read_fields(request, title, slug, body, nav_order, is_home, related_page_id):
@@ -99,6 +101,9 @@ def _register(section: str, kind: str) -> None:
             return RedirectResponse(LIST_URL, status_code=303)
         except content.SlugTaken:
             error = f"The slug “{fields['slug']}” is already used by another item."
+        except content.CorrectionRequired:
+            error = ("This was Published before, so every save needs a Correction "
+                     "note, even for a typo (“Typo fixed”).")
         except content.SlugLocked:
             error = "The slug is locked once an item has been Published."
         return form_page(request, item, shown, error, 400)
@@ -122,26 +127,29 @@ def _register(section: str, kind: str) -> None:
                                                         author_id=user["id"], **f))
 
     @router.get(base + "/{item_id}/edit")
-    def edit_form(request: Request, item_id: int):
+    def edit_form(request: Request, item_id: int, user=Depends(current_user)):
         item = load(request, item_id)
-        if not content.can_edit(item):
-            raise HTTPException(403, "Published content cannot be edited here.")
+        if not content.can_edit(user, item):
+            raise HTTPException(403, "Only the Admin can edit anything ever Published.")
         return form_page(request, item, {**dict(item), "is_home": bool(item["is_home"]),
                                          "related_page_id": item["related_page_id"] or ""})
 
     @router.post(base + "/{item_id}/edit", dependencies=[Depends(csrf.verify)])
     def edit(request: Request, item_id: int, title: str = Form(""), slug: str = Form(""),
              body: str = Form(""), nav_order: str = Form("0"), is_home: str = Form(""),
-             related_page_id: str = Form("")):
+             related_page_id: str = Form(""), correction: str = Form(""),
+             user=Depends(current_user)):
         item = load(request, item_id)
-        if not content.can_edit(item):
-            raise HTTPException(403, "Published content cannot be edited here.")
+        if not content.can_edit(user, item):
+            raise HTTPException(403, "Only the Admin can edit anything ever Published.")
         fields, shown, error = read_fields(request, title, slug, body, nav_order,
                                            is_home, related_page_id)
+        shown["correction"] = correction
         if error:
             return form_page(request, item, shown, error, 400)
         return save(request, fields, shown, item,
-                    lambda db, **f: content.update_item(db, item_id, **f))
+                    lambda db, **f: content.update_item(db, item_id,
+                                                        correction=correction, **f))
 
     @router.post(base + "/{item_id}/delete", dependencies=[Depends(csrf.verify)])
     def delete(request: Request, item_id: int, user=Depends(current_user)):

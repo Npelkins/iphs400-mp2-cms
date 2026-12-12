@@ -1,6 +1,7 @@
 # ADR-004: Ever-Published content is closed to editing until Corrections exist
 
-Status: accepted (interim, T03, 2026-12-11)
+Status: superseded by T05 (2026-12-11): the Admin can now edit ever-Published
+content with a required Correction; Editors stay blocked. Kept for the record; see ADR-003.
 
 The spec lets the Admin edit anything, but only with a dated Correction note
 (ADR-003). Corrections arrive in a later ticket. Until then the content module

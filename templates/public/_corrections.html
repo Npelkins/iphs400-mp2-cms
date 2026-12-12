@@ -1,0 +1,8 @@
+  {% if corrections %}
+  <section>
+    <h2>Corrections</h2>
+    <ul>
+    {% for c in corrections %}<li><time>{{ c.date }}</time>: {{ c.note }}</li>
+    {% endfor %}</ul>
+  </section>
+  {% endif %}

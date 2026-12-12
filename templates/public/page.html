@@ -5,6 +5,7 @@
     <p><small>Last updated {{ updated }}</small></p>
     {{ body_html | safe }}
   </article>
+  {% include "public/_corrections.html" %}
   {% if related_posts %}
   <section>
     <h2>Follow-ups</h2>

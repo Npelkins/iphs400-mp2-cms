@@ -127,9 +127,10 @@ def test_edit_keeps_own_slug_without_conflict(client_as):
 
 
 def test_ever_published_cannot_be_edited(make_app, client_as):
-    c = client_as("admin"); create(c, "A", slug="a"); pid = only_id(c)
+    create(client_as("admin"), "A", slug="a")
+    e = client_as("editor"); pid = only_id(e)
     mark_published(make_app.db_path, pid)
-    assert c.get(f"/admin/posts/{pid}/edit").status_code == 403
+    assert e.get(f"/admin/posts/{pid}/edit").status_code == 403
 
 
 # --- delete -----------------------------------------------------------------

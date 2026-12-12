@@ -33,17 +33,18 @@ class InvalidTransition(Exception):
     pass
 
 
+class CorrectionRequired(Exception):
+    pass
+
+
 def ever_published(item: sqlite3.Row) -> bool:
     return item["first_published_at"] is not None
 
 
-def can_edit(item: sqlite3.Row) -> bool:
-    """Any writer may edit an item that was never Published.
-
-    Anything ever Published is closed to editing until Corrections (ADR-003)
-    exist, so the Admin is blocked too for now.
-    """
-    return not ever_published(item)
+def can_edit(user: sqlite3.Row, item: sqlite3.Row) -> bool:
+    """Anyone may edit an item that was never Published; only the Admin may edit
+    anything ever Published, and every such save carries a Correction (ADR-003)."""
+    return not ever_published(item) or user["role"] == "admin"
 
 
 def can_delete(user: sqlite3.Row, item: sqlite3.Row) -> bool:
@@ -79,6 +80,7 @@ def _save(db, sql: str, params: tuple) -> None:
 
 
 def _clear_other_homes(db, item_id: int) -> None:
+    """Only a Published Page may displace the home, so callers check that first."""
     db.execute("update content set is_home = 0 where is_home = 1 and id != ?",
                (item_id,))
 
@@ -94,24 +96,38 @@ def create_item(db_path: Path, *, kind: str, title: str, slug: str, body: str,
                    "values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
               (kind, title, slug, body, author_id, nav_order, int(is_home),
                related_page_id, now, now))
-        if is_home:
-            _clear_other_homes(db, cur.lastrowid)
+        # A new item is a Draft, and only a Published Page displaces the home.
 
 
 def update_item(db_path: Path, item_id: int, *, title: str, slug: str, body: str,
                 nav_order: int = 0, is_home: bool = False,
-                related_page_id: int | None = None) -> None:
+                related_page_id: int | None = None,
+                correction: str = "") -> None:
+    note = " ".join(correction.split())[:300]  # one line, capped
     with connect(db_path) as db:
         current = db.execute("select * from content where id = ?",
                              (item_id,)).fetchone()
-        if ever_published(current) and slug != current["slug"]:
-            raise SlugLocked
+        if ever_published(current):
+            if slug != current["slug"]:
+                raise SlugLocked
+            if not note:
+                raise CorrectionRequired
         _save(db, "update content set title = ?, slug = ?, body = ?, nav_order = ?, "
                   "is_home = ?, related_page_id = ?, updated_at = ? where id = ?",
               (title, slug, body, nav_order, int(is_home), related_page_id,
                _now(), item_id))
-        if is_home:
+        if note and ever_published(current):
+            db.execute("insert into corrections (content_id, note, created_at) "
+                       "values (?, ?, ?)", (item_id, note, _now()))
+        if is_home and current["status"] == "published":
             _clear_other_homes(db, item_id)
+
+
+def corrections_for(db_path: Path, item_id: int) -> list[sqlite3.Row]:
+    """An item's Corrections, newest first."""
+    with connect(db_path) as db:
+        return db.execute("select * from corrections where content_id = ? "
+                          "order by created_at desc, id desc", (item_id,)).fetchall()
 
 
 def pages(db_path: Path) -> list[sqlite3.Row]:
@@ -140,6 +156,9 @@ def publish(db_path: Path, item_id: int) -> None:
             "where id = ? and status = 'draft'", (_now(), item_id))
         if cur.rowcount != 1:
             raise InvalidTransition
+        if db.execute("select is_home from content where id = ?",
+                      (item_id,)).fetchone()["is_home"]:
+            _clear_other_homes(db, item_id)
 
 
 def unpublish(db_path: Path, item_id: int) -> None:

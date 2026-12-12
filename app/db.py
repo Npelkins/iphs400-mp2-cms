@@ -31,6 +31,13 @@ create table if not exists content (
     created_at text not null,
     updated_at text not null
 );
+
+create table if not exists corrections (
+    id integer primary key,
+    content_id integer not null references content (id),
+    note text not null,
+    created_at text not null
+);
 """
 
 
