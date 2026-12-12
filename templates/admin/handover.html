@@ -4,10 +4,10 @@
   <p>This makes <strong>{{ target.display_name }}</strong> ({{ target.email }}) the Admin and
      <strong>demotes you to Editor</strong> in the same step. There is always exactly one Admin,
      and only the new Admin can hand the role back.</p>
-  <form method="post" action="/admin/users/{{ target.id }}/handover">
+  <form method="post" action="{{ rel('/admin/users/%d/handover' % target.id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="confirm" value="yes">
     <button type="submit">Yes, hand over the Admin role</button>
-    <a href="/admin/users">Cancel</a>
+    <a href="{{ rel('/admin/users') }}">Cancel</a>
   </form>
 {% endblock %}

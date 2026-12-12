@@ -21,6 +21,9 @@ CSS = """/* Minimal starter styles — make them yours. */
 body { font: 16px/1.6 system-ui, sans-serif; margin: 0 auto; max-width: 42rem; padding: 1rem; }
 header a { font-weight: 700; text-decoration: none; }
 main { margin-block: 2rem; }
+table { border-collapse: collapse; }
+th, td { padding: .25rem .5rem; text-align: left; vertical-align: top; }
+@media (max-width: 40rem) { table { display: block; overflow-x: auto; } }
 """
 
 

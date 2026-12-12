@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import re
 import tempfile
+from urllib.parse import urljoin
 
 import pytest
 from fastapi.testclient import TestClient
@@ -31,6 +32,32 @@ DEMO_USERS = {
 }
 
 
+LINK_ATTR = re.compile(r'\b(href|action|formaction)="([^"#]*)"')
+
+
+class ResolvingClient(TestClient):
+    """A TestClient whose HTML responses have relative links resolved to absolute
+    app paths, so tests assert where a link points, not how it is spelled. The
+    untouched page is kept as `response.raw_html`."""
+
+    def request(self, method, url, **kwargs):
+        response = super().request(method, url, **kwargs)
+        if "text/html" in response.headers.get("content-type", ""):
+            here = response.url.path
+            raw = response.text
+            response.raw_html = raw
+
+            def resolve(match):
+                attr, target = match.groups()
+                if target.startswith(("/", "http", "mailto:")) or not target:
+                    return match.group(0)
+                return f'{attr}="{urljoin(here, target)}"'
+
+            response._content = LINK_ATTR.sub(resolve, raw).encode("utf-8")
+            response.__dict__.pop("_text", None)
+        return response
+
+
 def csrf_from(html: str) -> str:
     match = re.search(r'name="csrf_token" value="([^"]+)"', html)
     assert match, "no csrf_token field in the form"
@@ -47,7 +74,7 @@ def make_app(tmp_path):
                     password=user["password"], role=role)
 
     def _make() -> TestClient:
-        return TestClient(create_app(database_path=db_path))
+        return ResolvingClient(create_app(database_path=db_path))
 
     _make.db_path = db_path
     return _make

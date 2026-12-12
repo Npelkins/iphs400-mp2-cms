@@ -13,15 +13,16 @@ import warnings
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
-from app import csrf, settings, users
+from app import csrf, links, publish, settings, users
 from app.db import connect
 from app.routes import auth, content as content_routes, users as user_routes
 
-templates = Jinja2Templates(directory=str(settings.TEMPLATES))
+templates = Jinja2Templates(directory=str(settings.TEMPLATES),
+                            context_processors=[links.context])
 
 
 def create_app(database_path: Path | None = None) -> FastAPI:
@@ -69,6 +70,10 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         return templates.TemplateResponse(
             request, "admin/hello.html", {"title": "Admin"}
         )
+
+    @app.get("/static/style.css")
+    def stylesheet():
+        return Response(publish.CSS, media_type="text/css")
 
     @app.get("/")
     def public_home(request: Request):
