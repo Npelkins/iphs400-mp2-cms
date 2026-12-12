@@ -80,6 +80,20 @@ def test_results_table_and_facts(site):
     assert not re.search(r'href="https?://[^"]*(kenyon)', everything, re.I)
 
 
+def test_real_study_content_from_the_slides(site):
+    results = text(site, "results.html")
+    for row in ("<td>Discourse / epistemics</td>\n<td>43</td>\n<td>2</td>\n<td>3</td>",
+                "<td>Voice / register</td>\n<td>20</td>\n<td>25</td>\n<td>3</td>"):
+        assert row in results
+    rows = re.findall(r"<td>[^<]*</td>\s*<td>(\d+)</td>\s*<td>(\d+)</td>\s*<td>(\d+)</td>\s*<td>48</td>", results)
+    assert len(rows) == 6 and all(sum(map(int, r)) == 48 for r in rows)
+    assert "Reescribe el siguiente pasaje en español" in text(site, "experiment.html")
+    assert "10 of 12 Rewrites render <em>alcurnia</em> as <em>apellido</em>" in text(site, "gines.html")
+    assert "3 of 12 Rewrites" in text(site, "canario.html")
+    assert "«Va por canario; digo, por músico y cantor.»" in text(site, "canario.html")
+    assert "«Creo sinceramente… digo la pura verdad.»" in text(site, "dorotea.html")
+
+
 def test_site_title_from_configuration(site):
     assert settings.SITE_TITLE in text(site, "posts/index.html")
     assert settings.SITE_TITLE in text(site, "index.html")
