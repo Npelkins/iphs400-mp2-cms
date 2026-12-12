@@ -48,3 +48,14 @@ ts,session,phase,provider,model,effort,ctx_pct,five_h_pct,weekly_pct
 2026-12-12T00:19:49Z,6d2da0ae,research,anthropic,Opus 5.5,medium,49.0,32,5
 2026-12-12T00:20:15Z,6d2da0ae,research,anthropic,Opus 5.5,medium,50.0,33,5
 2026-12-12T00:21:16Z,6d2da0ae,research,anthropic,Opus 5.5,medium,50.0,33,5
+2026-12-12T00:21:50Z,6d2da0ae,research,anthropic,Opus 5.5,medium,50.0,33,5
+2026-12-12T00:23:31Z,668804ca,grill,anthropic,Opus 5.5,high,18.0,34,6
+2026-12-12T00:26:05Z,668804ca,grill,anthropic,Opus 5.5,high,19.0,36,6
+2026-12-12T00:33:08Z,668804ca,grill,anthropic,Opus 5.5,high,23.0,37,6
+2026-12-12T00:35:48Z,668804ca,grill,anthropic,Opus 5.5,high,26.0,38,6
+2026-12-12T00:36:59Z,668804ca,grill,anthropic,Opus 5.5,high,27.0,38,6
+2026-12-12T00:37:32Z,668804ca,grill,anthropic,Opus 5.5,high,28.0,39,6
+2026-12-12T00:39:29Z,668804ca,spec,anthropic,Opus 5.5,high,32.0,40,6
+2026-12-12T00:42:43Z,668804ca,spec,anthropic,Opus 5.5,high,33.0,41,6
+2026-12-12T00:48:00Z,668804ca,tickets,anthropic,Opus 5.5,high,37.0,42,7
+2026-12-12T00:50:51Z,668804ca,tickets,anthropic,Opus 5.5,high,37.0,43,7
